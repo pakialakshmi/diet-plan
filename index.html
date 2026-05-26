@@ -1,0 +1,2292 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>HealthyBites</title>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css"/>
+<link href="https://fonts.googleapis.com/css2?family=Dancing+Script:wght@700&family=Outfit:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+<style>
+*{margin:0;padding:0;box-sizing:border-box;font-family:'Outfit',Arial,sans-serif;scroll-behavior:smooth;}
+:root{--bg:#f5f5f5;--text:#111827;--card:#ffffff;--primary:#16a34a;--primary2:#22c55e;}
+body.dark{--bg:#0f172a;--text:#e5e7eb;--card:#1e293b;}
+body{background:var(--bg);color:var(--text);transition:0.4s;}
+
+/* ── SPLASH ── */
+#splashScreen{position:fixed;top:0;left:0;width:100%;height:100%;background:#dcfce7;z-index:1000000;display:flex;justify-content:center;align-items:center;transition:opacity 0.6s ease-out;}
+.splash-logo{color:#16a34a;font-size:72px;font-family:'Dancing Script',cursive;font-weight:700;animation:splashZoom 1.2s cubic-bezier(0.34,1.56,0.64,1) forwards;opacity:0;}
+@keyframes splashZoom{0%{transform:scale(0.4);opacity:0;}60%{transform:scale(1.08);opacity:1;}100%{transform:scale(1);opacity:1;}}
+
+/* ── LOADER ── */
+#loader{position:fixed;top:0;left:0;width:100%;height:100%;background:#fff;z-index:999999;display:none;justify-content:center;align-items:center;flex-direction:column;gap:20px;}
+#loader .spin{width:65px;height:65px;border:7px solid #dcfce7;border-top:7px solid #16a34a;border-radius:50%;animation:spin 0.9s linear infinite;}
+#loader p{color:#16a34a;font-size:16px;font-weight:600;}
+@keyframes spin{to{transform:rotate(360deg);}}
+
+/* ── LOGIN PAGE ── */
+#loginPage{position:fixed;top:0;left:0;width:100%;height:100%;display:none;z-index:99999;background:#f8f4f0;flex-direction:column;align-items:center;justify-content:center;overflow:hidden;}
+.lp-food-bg{position:absolute;inset:0;pointer-events:none;z-index:0;}
+.lp-food-bg img{position:absolute;border-radius:50%;object-fit:cover;box-shadow:0 12px 40px rgba(0,0,0,0.15);}
+.lp-food-bg img:nth-child(1){width:240px;height:240px;top:-50px;left:-50px;}
+.lp-food-bg img:nth-child(2){width:200px;height:200px;top:-30px;right:40px;}
+.lp-food-bg img:nth-child(3){width:210px;height:210px;bottom:-40px;left:60px;}
+.lp-food-bg img:nth-child(4){width:200px;height:200px;bottom:-50px;right:-20px;}
+.lp-food-bg .veg{position:absolute;font-size:44px;opacity:0.5;animation:sway 5s ease-in-out infinite;}
+.lp-food-bg .veg:nth-child(5){top:14%;left:30%;animation-delay:0s;}
+.lp-food-bg .veg:nth-child(6){bottom:20%;right:24%;animation-delay:1s;}
+.lp-food-bg .veg:nth-child(7){top:58%;left:10%;animation-delay:2s;}
+.lp-food-bg .veg:nth-child(8){top:32%;right:10%;animation-delay:0.5s;}
+@keyframes sway{0%,100%{transform:rotate(-20deg) scale(1);}50%{transform:rotate(-10deg) scale(1.08);}}
+.lp-card{position:relative;z-index:2;background:#fff;border-radius:28px;padding:44px 40px 36px;width:100%;max-width:400px;margin:0 16px;box-shadow:0 24px 60px rgba(0,0,0,0.14);text-align:center;animation:cardUp 0.55s cubic-bezier(0.34,1.4,0.64,1) both;}
+@keyframes cardUp{from{opacity:0;transform:translateY(40px) scale(0.95);}to{opacity:1;transform:translateY(0) scale(1);}}
+.lp-logo-ring{width:70px;height:70px;background:linear-gradient(135deg,#16a34a,#22c55e);border-radius:50%;display:flex;align-items:center;justify-content:center;margin:0 auto 18px;box-shadow:0 8px 24px rgba(22,163,74,0.35);}
+.lp-logo-ring i{color:#fff;font-size:30px;}
+.lp-card h2{font-size:34px;font-weight:900;color:#111;font-family:'Dancing Script',cursive;margin-bottom:4px;}
+.lp-card .sub{color:#9ca3af;font-size:13px;margin-bottom:26px;font-style:italic;}
+.inp-wrap{position:relative;margin-bottom:13px;}
+.inp-wrap i{position:absolute;left:16px;top:50%;transform:translateY(-50%);color:#9ca3af;font-size:14px;}
+.inp-wrap input{width:100%;padding:14px 14px 14px 44px;border:1.5px solid #e5e7eb;border-radius:50px;outline:none;font-size:14px;color:#111;background:#f9fafb;transition:all 0.25s;}
+.inp-wrap input:focus{border-color:#16a34a;background:#fff;box-shadow:0 0 0 3px rgba(22,163,74,0.12);}
+.lp-btn{width:100%;padding:15px;margin-top:6px;background:#e91e8c;color:#fff;border:none;border-radius:50px;font-size:14px;font-weight:800;letter-spacing:2px;cursor:pointer;box-shadow:0 8px 24px rgba(233,30,140,0.35);transition:all 0.25s;text-transform:uppercase;}
+.lp-btn:hover{transform:translateY(-2px);}
+.lp-divider{display:flex;align-items:center;gap:12px;margin:18px 0 14px;color:#d1d5db;font-size:12px;}
+.lp-divider::before,.lp-divider::after{content:'';flex:1;height:1px;background:#e5e7eb;}
+.lp-social{display:flex;justify-content:center;gap:14px;}
+.lp-social a{width:40px;height:40px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:16px;border:1.5px solid #e5e7eb;color:#555;transition:0.2s;text-decoration:none;}
+.lp-social a:hover{border-color:#16a34a;color:#16a34a;}
+.otp-row{display:flex;gap:8px;justify-content:center;margin-bottom:13px;}
+.otp-box{width:46px;height:50px;border:1.5px solid #e5e7eb;border-radius:12px;text-align:center;font-size:20px;font-weight:700;outline:none;transition:0.2s;}
+.otp-box:focus{border-color:#16a34a;box-shadow:0 0 0 3px rgba(22,163,74,0.12);}
+
+/* ── NAV ── */
+nav{width:100%;background:var(--card);display:flex;justify-content:space-between;align-items:center;padding:16px 48px;position:sticky;top:0;z-index:500;box-shadow:0 2px 16px rgba(0,0,0,0.07);backdrop-filter:blur(14px);transition:0.4s;}
+.logo{display:flex;align-items:center;gap:10px;font-size:26px;font-weight:800;color:#16a34a;letter-spacing:-0.5px;}
+nav ul{display:flex;list-style:none;gap:20px;flex-wrap:wrap;}
+nav ul li a{text-decoration:none;color:var(--text);font-size:14px;font-weight:500;transition:color 0.2s;}
+nav ul li a:hover{color:#16a34a;}
+.nav-right{display:flex;align-items:center;gap:10px;}
+.dark-toggle{font-size:19px;cursor:pointer;color:#16a34a;width:40px;height:40px;border-radius:50%;display:flex;align-items:center;justify-content:center;background:#f0fdf4;}
+.cart-wrap{position:relative;font-size:24px;color:#16a34a;cursor:pointer;width:44px;height:44px;display:flex;align-items:center;justify-content:center;background:#f0fdf4;border-radius:50%;}
+.cart-count{position:absolute;top:-4px;right:-4px;width:19px;height:19px;border-radius:50%;background:#16a34a;color:#fff;display:flex;justify-content:center;align-items:center;font-size:10px;font-weight:700;}
+.menu-toggle{display:none;font-size:26px;cursor:pointer;color:#16a34a;}
+.lang-btn{background:#f0fdf4;border:none;padding:6px 12px;border-radius:20px;cursor:pointer;font-size:13px;font-weight:700;color:#16a34a;}
+@media(max-width:768px){nav{padding:14px 18px;flex-wrap:wrap;}.menu-toggle{display:block;}nav ul{display:none;width:100%;flex-direction:column;background:var(--card);padding:16px 0;margin-top:14px;border-radius:14px;}nav ul.open{display:flex;}nav ul li{text-align:center;padding:9px 0;}}
+
+/* ── TOAST ── */
+#toast{position:fixed;bottom:28px;right:28px;background:#16a34a;color:#fff;padding:14px 24px;border-radius:12px;font-size:15px;z-index:9999;opacity:0;transform:translateY(20px);transition:0.35s;pointer-events:none;}
+#toast.show{opacity:1;transform:translateY(0);}
+
+/* ── PUSH NOTIFICATION BAR ── */
+#pushBar{background:linear-gradient(90deg,#7c3aed,#a78bfa);color:#fff;text-align:center;padding:10px;font-size:13px;font-weight:600;position:relative;}
+#pushBar button{background:rgba(255,255,255,0.25);border:none;color:#fff;padding:4px 14px;border-radius:20px;cursor:pointer;margin-left:10px;font-size:12px;}
+#pushBar .close-push{position:absolute;right:14px;top:50%;transform:translateY(-50%);cursor:pointer;font-size:18px;background:none;border:none;color:#fff;}
+
+/* ── FLASH SALE BANNER ── */
+#flashBanner{display:none;background:linear-gradient(90deg,#ef4444,#f97316);color:#fff;padding:12px 20px;text-align:center;font-size:14px;font-weight:700;position:relative;}
+#flashBanner .flash-timer{display:inline-block;background:rgba(0,0,0,0.25);padding:4px 14px;border-radius:20px;margin-left:10px;font-size:16px;font-weight:800;}
+
+/* ── BIRTHDAY BANNER ── */
+#birthdayBanner{display:none;background:linear-gradient(90deg,#ec4899,#f97316);color:#fff;padding:14px 20px;text-align:center;font-size:15px;font-weight:700;position:relative;}
+#birthdayBanner button{background:rgba(255,255,255,0.25);border:none;color:#fff;padding:6px 16px;border-radius:20px;cursor:pointer;margin-left:12px;font-size:13px;font-weight:700;}
+
+/* ── TOP BTN ── */
+#topBtn{position:fixed;bottom:24px;left:24px;width:50px;height:50px;border:none;border-radius:50%;background:#16a34a;color:#fff;font-size:22px;cursor:pointer;display:none;z-index:9999;box-shadow:0 8px 22px rgba(0,0,0,0.18);align-items:center;justify-content:center;}
+
+/* ── HERO ── */
+.hero{max-width:1400px;margin:auto;padding:70px 70px;display:flex;justify-content:space-between;align-items:center;gap:40px;flex-wrap:wrap;position:relative;overflow:hidden;border-radius:0 0 36px 36px;min-height:92vh;}
+.hero-video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:-2;}
+.hero::after{content:"";position:absolute;inset:0;background:rgba(0,0,0,0.58);z-index:-1;}
+.hero-text h1{font-size:70px;line-height:1.1;margin-bottom:18px;color:#fff;}
+.hero-text h1 span{color:#22c55e;}
+.hero-text p{font-size:20px;color:#e5e7eb;line-height:1.7;margin-bottom:32px;}
+.hero-btns{display:flex;gap:16px;}
+.hero-btns button{padding:14px 30px;border:none;border-radius:12px;font-size:17px;cursor:pointer;transition:0.2s;}
+.btn-order{background:linear-gradient(45deg,#16a34a,#22c55e);color:#fff;}
+.btn-menu{background:#fff;border:2px solid #16a34a;color:#16a34a;}
+.hero-img{width:360px;height:360px;border-radius:50%;overflow:hidden;border:5px solid rgba(255,255,255,0.2);box-shadow:0 18px 38px rgba(0,0,0,0.4);animation:float 4s ease-in-out infinite;}
+.hero-img img{width:100%;height:100%;object-fit:cover;}
+@keyframes float{0%,100%{transform:translateY(0);}50%{transform:translateY(-16px);}}
+@media(max-width:768px){.hero{padding:40px 18px;flex-direction:column;text-align:center;}.hero-text h1{font-size:44px;}.hero-img{width:280px;height:280px;}}
+
+/* ── SECTIONS ── */
+.sec-title{text-align:center;margin-bottom:46px;}
+.sec-title h2{font-size:42px;margin-bottom:8px;}
+.section{padding:70px 60px;background:var(--bg);}
+@media(max-width:768px){.section{padding:40px 18px;}}
+
+/* ── CARDS ── */
+.cards{display:flex;justify-content:center;gap:26px;flex-wrap:wrap;}
+.card{width:310px;background:var(--card);border-radius:22px;padding:18px;text-align:center;box-shadow:0 4px 18px rgba(0,0,0,0.08);color:var(--text);position:relative;overflow:hidden;transition:0.35s;}
+.card:hover{transform:translateY(-8px) scale(1.02);box-shadow:0 18px 36px rgba(0,0,0,0.16);}
+.card img{width:100%;height:220px;object-fit:cover;border-radius:16px;transition:0.5s;}
+.card:hover img{transform:scale(1.07);}
+.card h3{margin:16px 0 8px;font-size:26px;}
+.card p{color:#6b7280;line-height:1.6;margin-bottom:12px;font-size:14px;}
+.card-price{font-size:26px;color:#16a34a;font-weight:bold;margin-bottom:4px;}
+.card-cal{font-size:12px;color:#f59e0b;font-weight:600;margin-bottom:12px;}
+.card button{width:100%;background:linear-gradient(45deg,#16a34a,#22c55e);color:#fff;border:none;padding:13px;border-radius:11px;font-size:16px;cursor:pointer;transition:0.25s;}
+.card button:hover{transform:translateY(-2px);}
+.badge-pop{position:absolute;top:14px;left:14px;background:#ef4444;color:#fff;padding:5px 13px;border-radius:18px;font-size:12px;font-weight:700;}
+.sold-out-badge{position:absolute;top:0;left:0;width:100%;height:100%;background:rgba(0,0,0,0.55);display:flex;align-items:center;justify-content:center;z-index:5;border-radius:22px;}
+.sold-out-badge span{background:#ef4444;color:#fff;font-size:22px;font-weight:900;padding:12px 28px;border-radius:14px;}
+.fav{position:absolute;top:14px;right:14px;font-size:22px;cursor:pointer;color:#fff;background:rgba(0,0,0,0.35);width:38px;height:38px;border-radius:50%;display:flex;justify-content:center;align-items:center;transition:0.25s;user-select:none;z-index:10;}
+.fav:hover{transform:scale(1.15);}
+.fav.on{color:red;background:#fff;}
+.fav i{pointer-events:none;}
+.stars{margin:10px 0;color:#f59e0b;font-size:17px;}
+.spice-row{display:flex;gap:6px;justify-content:center;margin-bottom:10px;}
+.spice-btn{border:1.5px solid #e5e7eb;border-radius:20px;padding:4px 10px;font-size:12px;cursor:pointer;background:var(--card);color:var(--text);transition:0.2s;}
+.spice-btn.active{background:#ef4444;color:#fff;border-color:#ef4444;}
+.qty-row{display:flex;align-items:center;justify-content:center;gap:12px;margin-bottom:10px;}
+.qty-btn{width:30px;height:30px;border-radius:50%;border:none;background:#dcfce7;color:#16a34a;font-size:18px;cursor:pointer;font-weight:bold;display:flex;align-items:center;justify-content:center;}
+.qty-val{font-size:16px;font-weight:700;min-width:20px;text-align:center;}
+.stock-badge{font-size:11px;color:#ef4444;font-weight:700;margin-bottom:6px;}
+.allergy-badge{display:inline-block;font-size:10px;padding:2px 8px;border-radius:10px;background:#fef3c7;color:#92400e;margin:2px;font-weight:600;}
+
+/* ── ORDER BOX ── */
+.order-box{max-width:820px;margin:auto;background:var(--card);padding:36px;border-radius:22px;box-shadow:0 4px 18px rgba(0,0,0,0.08);color:var(--text);}
+.cart-item{display:flex;justify-content:space-between;align-items:center;background:#f3f4f6;padding:14px 18px;border-radius:11px;margin-bottom:13px;color:#111;}
+body.dark .cart-item{background:#334155;color:#fff;}
+.rm-btn{background:red;color:#fff;border:none;padding:7px 13px;border-radius:7px;cursor:pointer;}
+.total-box{background:#dcfce7;padding:16px;border-radius:13px;margin-bottom:22px;font-size:20px;font-weight:bold;color:#15803d;}
+.order-box input:not([type=radio]),.order-box textarea,.order-box select{width:100%;padding:14px;margin-bottom:16px;border:1px solid #d1d5db;border-radius:11px;outline:none;background:var(--card);color:var(--text);font-size:15px;}
+.place-btn{width:100%;background:linear-gradient(45deg,#16a34a,#22c55e);color:#fff;border:none;padding:16px;border-radius:11px;font-size:17px;cursor:pointer;margin-bottom:10px;transition:0.25s;}
+.place-btn:hover{transform:translateY(-2px);}
+
+/* ── PROFILE POPUP ── */
+#profilePopup{display:none;position:fixed;top:80px;right:26px;width:320px;background:#fff;border-radius:22px;padding:26px;box-shadow:0 14px 36px rgba(0,0,0,0.22);z-index:9999;}
+body.dark #profilePopup{background:#1e293b;color:#e5e7eb;}
+
+/* ── FILTER TABS ── */
+.filter-tab{padding:10px 22px;border:2px solid #e5e7eb;border-radius:50px;background:#fff;color:#374151;font-size:14px;font-weight:600;cursor:pointer;transition:all 0.22s;}
+.filter-tab:hover{border-color:#16a34a;color:#16a34a;}
+.filter-tab.active{background:#16a34a;color:#fff;border-color:#16a34a;}
+body.dark .filter-tab{background:#1e293b;color:#e5e7eb;border-color:#334155;}
+body.dark .filter-tab.active{background:#16a34a;color:#fff;}
+
+/* ── PAYMENT ── */
+.pay-opt{flex:1;min-width:160px;display:flex;align-items:center;gap:10px;padding:14px 18px;border:2px solid #e5e7eb;border-radius:14px;cursor:pointer;font-size:14px;font-weight:600;transition:all 0.22s;background:#fff;color:#374151;}
+.pay-opt input[type=radio]{display:none;}
+.pay-opt.selected{border-color:#16a34a;background:#f0fdf4;color:#15803d;}
+body.dark .pay-opt{background:#1e293b;color:#e5e7eb;border-color:#334155;}
+body.dark .pay-opt.selected{background:#14532d;border-color:#22c55e;color:#86efac;}
+.pay-app-btn{padding:10px 16px;border:2px solid #e5e7eb;border-radius:10px;background:#fff;font-size:13px;font-weight:600;cursor:pointer;transition:all 0.2s;color:#374151;}
+.pay-app-btn:hover{border-color:#16a34a;color:#16a34a;}
+.pay-app-btn.active{background:#16a34a;color:#fff;border-color:#16a34a;}
+
+/* ── LOYALTY ── */
+.points-bar{background:#dcfce7;border-radius:13px;padding:14px 20px;display:flex;align-items:center;justify-content:space-between;margin-bottom:18px;}
+.points-bar .pts{font-size:22px;font-weight:800;color:#16a34a;}
+.redeem-btn{background:#16a34a;color:#fff;border:none;padding:8px 18px;border-radius:9px;cursor:pointer;font-weight:600;}
+
+/* ── COUPON ── */
+.coupon-row{display:flex;gap:10px;margin-bottom:18px;}
+.coupon-row input{flex:1;padding:12px 16px;border:1.5px solid #d1d5db;border-radius:11px;outline:none;font-size:14px;background:var(--card);color:var(--text);}
+.coupon-row button{background:#16a34a;color:#fff;border:none;padding:12px 20px;border-radius:11px;cursor:pointer;font-weight:700;}
+
+/* ── TRACKING ── */
+.track-bar{display:flex;align-items:center;gap:0;margin:16px 0 26px;}
+.track-step{flex:1;text-align:center;position:relative;}
+.track-step .dot{width:30px;height:30px;border-radius:50%;background:#e5e7eb;margin:0 auto 6px;display:flex;align-items:center;justify-content:center;font-size:14px;transition:0.4s;}
+.track-step.done .dot{background:#16a34a;color:#fff;}
+.track-step.active .dot{background:#22c55e;color:#fff;box-shadow:0 0 0 5px #dcfce7;}
+.track-step span{font-size:11px;color:#6b7280;}
+.track-line{flex:1;height:3px;background:#e5e7eb;margin-bottom:22px;}
+.track-line.done{background:#16a34a;}
+
+/* ── LIVE MAP ── */
+#liveMapSection{display:none;background:var(--card);border-radius:18px;padding:20px;margin-bottom:20px;}
+#liveMapSection iframe{width:100%;height:260px;border-radius:12px;border:none;}
+
+/* ── REFER ── */
+.refer-box{background:linear-gradient(135deg,#dcfce7,#bbf7d0);border-radius:18px;padding:24px;text-align:center;margin-bottom:24px;}
+.refer-code{font-size:28px;font-weight:900;color:#16a34a;letter-spacing:4px;background:#fff;display:inline-block;padding:10px 28px;border-radius:12px;margin:12px 0;}
+
+/* ── AI ── */
+.mood-btn{padding:10px 20px;border:2px solid #e5e7eb;border-radius:30px;background:var(--card);color:var(--text);font-size:14px;cursor:pointer;transition:0.2s;font-weight:600;}
+.mood-btn.active{background:#16a34a;color:#fff;border-color:#16a34a;}
+.ai-result{background:var(--card);border-radius:14px;padding:18px;margin-top:16px;display:none;box-shadow:0 2px 12px rgba(0,0,0,0.07);}
+
+/* ── CALORIE TRACKER ── */
+.cal-tracker-box{background:var(--card);border-radius:18px;padding:22px;margin-bottom:22px;box-shadow:0 2px 12px rgba(0,0,0,0.07);}
+.cal-progress{background:#e5e7eb;border-radius:20px;height:16px;margin:10px 0;}
+.cal-fill{height:100%;border-radius:20px;background:linear-gradient(90deg,#16a34a,#22c55e);transition:width 0.5s;}
+.cal-fill.warning{background:linear-gradient(90deg,#f59e0b,#ef4444);}
+
+/* ── CHATBOT ── */
+#chatbot{position:fixed;bottom:90px;right:24px;width:340px;background:var(--card);border-radius:22px;box-shadow:0 12px 40px rgba(0,0,0,0.22);z-index:9998;display:none;flex-direction:column;overflow:hidden;}
+#chatbot-header{background:linear-gradient(135deg,#16a34a,#22c55e);padding:16px 20px;display:flex;justify-content:space-between;align-items:center;}
+#chatbot-header h3{color:#fff;font-size:15px;}
+#chatbot-msgs{height:280px;overflow-y:auto;padding:14px;display:flex;flex-direction:column;gap:10px;}
+.chat-msg{max-width:80%;padding:10px 14px;border-radius:14px;font-size:13px;line-height:1.5;}
+.chat-msg.bot{background:#dcfce7;color:#15803d;align-self:flex-start;border-radius:4px 14px 14px 14px;}
+.chat-msg.user{background:#16a34a;color:#fff;align-self:flex-end;border-radius:14px 14px 4px 14px;}
+#chatbot-input-row{display:flex;gap:8px;padding:12px;}
+#chatbot-input{flex:1;border:1px solid #d1d5db;border-radius:10px;padding:10px;outline:none;font-size:13px;background:var(--card);color:var(--text);}
+#chatBtn{position:fixed;bottom:24px;right:24px;width:52px;height:52px;background:linear-gradient(135deg,#16a34a,#22c55e);border:none;border-radius:50%;color:#fff;font-size:22px;cursor:pointer;z-index:9999;box-shadow:0 8px 22px rgba(0,0,0,0.22);}
+
+/* ── SPIN WHEEL ── */
+#spinSection{display:none;background:var(--card);border-radius:18px;padding:30px;text-align:center;margin-top:16px;box-shadow:0 4px 18px rgba(0,0,0,0.08);}
+#wheelCanvas{border-radius:50%;box-shadow:0 8px 30px rgba(0,0,0,0.18);}
+
+/* ── SCRATCH CARD ── */
+.scratch-card-wrap{position:relative;width:220px;height:120px;margin:16px auto;border-radius:16px;overflow:hidden;box-shadow:0 4px 16px rgba(0,0,0,0.18);}
+.scratch-prize{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;background:linear-gradient(135deg,#dcfce7,#bbf7d0);font-size:26px;font-weight:900;color:#16a34a;}
+#scratchCanvas{position:absolute;inset:0;cursor:crosshair;border-radius:16px;}
+
+/* ── STREAK ── */
+.streak-box{background:linear-gradient(135deg,#fef3c7,#fed7aa);border-radius:18px;padding:18px 22px;margin-bottom:18px;display:flex;align-items:center;gap:16px;}
+.streak-num{font-size:40px;font-weight:900;color:#92400e;}
+.streak-badge{background:#f97316;color:#fff;padding:4px 12px;border-radius:20px;font-size:12px;font-weight:700;display:inline-block;margin-top:4px;}
+
+/* ── LEADERBOARD ── */
+.leader-row{display:flex;align-items:center;gap:14px;background:var(--card);padding:14px 18px;border-radius:13px;margin-bottom:10px;box-shadow:0 2px 8px rgba(0,0,0,0.06);}
+.leader-rank{font-size:22px;font-weight:900;color:#16a34a;min-width:30px;}
+
+/* ── GROUP ORDER ── */
+#groupCart{background:#f0fdf4;border-radius:14px;padding:16px;margin-bottom:16px;}
+.group-member{display:flex;justify-content:space-between;align-items:center;padding:8px 0;border-bottom:1px solid #dcfce7;}
+
+/* ── PHOTO REVIEW ── */
+.photo-review-card{background:var(--card);border-radius:16px;padding:16px;margin-bottom:12px;box-shadow:0 2px 10px rgba(0,0,0,0.06);}
+.photo-review-card img{width:100%;height:160px;object-fit:cover;border-radius:10px;margin-bottom:10px;}
+
+/* ── FLASH SALE (OWNER) ── */
+.flash-input{padding:10px 14px;border:1.5px solid #d1d5db;border-radius:10px;font-size:14px;outline:none;background:var(--card);color:var(--text);}
+
+/* ── STOCK ── */
+.stock-row{display:flex;justify-content:space-between;align-items:center;padding:12px 0;border-bottom:1px solid #e5e7eb;}
+.stock-ctrl{display:flex;align-items:center;gap:8px;}
+.stock-num{font-weight:700;font-size:16px;min-width:30px;text-align:center;}
+
+/* ── HISTORY ── */
+.history-item{background:var(--card);border-radius:14px;padding:16px;margin-bottom:12px;box-shadow:0 2px 8px rgba(0,0,0,0.06);}
+
+/* ── MODALS ── */
+.modal-overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,0.65);z-index:99999;justify-content:center;align-items:center;}
+.modal-box{background:#fff;border-radius:22px;padding:36px;width:100%;max-width:460px;margin:16px;box-shadow:0 18px 44px rgba(0,0,0,0.28);animation:popup 0.35s ease;}
+body.dark .modal-box{background:#1e293b;color:#e5e7eb;}
+@keyframes popup{from{opacity:0;transform:scale(0.75);}to{opacity:1;transform:scale(1);}}
+
+/* ── LOCATION ── */
+#locationBar{background:linear-gradient(135deg,#0ea5e9,#38bdf8);border-radius:13px;padding:14px 20px;margin-bottom:18px;color:#fff;display:block;width:100%;box-sizing:border-box;position:relative;}
+#locationBar p{font-size:13px;opacity:0.85;margin-bottom:6px;color:#fff;}
+#locationBar .loc-text{font-size:14px;font-weight:600;color:#fff;display:block;margin-bottom:4px;}
+.loc-btn{background:rgba(255,255,255,0.25)!important;color:#fff!important;border:1.5px solid rgba(255,255,255,0.5)!important;padding:8px 16px!important;border-radius:9px!important;cursor:pointer;font-weight:600;font-size:13px;margin-top:8px;display:inline-block;width:auto!important;}
+.loc-btn:hover{background:rgba(255,255,255,0.4)!important;}
+
+/* ── REVIEW ── */
+.review-box{background:var(--card);border-radius:16px;padding:18px;margin-bottom:14px;box-shadow:0 2px 10px rgba(0,0,0,0.06);}
+.review-stars{margin:8px 0;color:#f59e0b;font-size:20px;cursor:pointer;}
+
+/* ── COMBO ── */
+.combo-picker{display:flex;gap:12px;flex-wrap:wrap;margin-bottom:14px;}
+.combo-item{border:2px solid #e5e7eb;border-radius:12px;padding:10px 16px;cursor:pointer;font-size:13px;font-weight:600;transition:0.2s;background:var(--card);color:var(--text);}
+.combo-item.picked{border-color:#16a34a;background:#dcfce7;color:#15803d;}
+.combo-price-box{background:#f0fdf4;border:1px solid #bbf7d0;border-radius:14px;padding:16px;text-align:center;margin-bottom:16px;}
+
+/* ── ETA ── */
+.eta-badge{display:inline-block;background:#fef3c7;color:#92400e;padding:6px 18px;border-radius:20px;font-weight:700;font-size:15px;margin:8px 0;}
+
+/* ── WEEKLY REPORT ── */
+.nutrition-week-box{background:var(--card);border-radius:18px;padding:22px;box-shadow:0 2px 12px rgba(0,0,0,0.07);}
+.nut-stat{text-align:center;padding:14px;background:#f0fdf4;border-radius:12px;}
+.nut-stat h3{font-size:26px;color:#16a34a;font-weight:800;}
+.nut-stat p{font-size:12px;color:#6b7280;}
+
+/* ── DIET PLANNER ── */
+.diet-plan-card{background:linear-gradient(135deg,#f0fdf4,#dcfce7);border-radius:16px;padding:18px;margin-bottom:12px;border-left:4px solid #16a34a;}
+.diet-day{font-weight:700;color:#15803d;margin-bottom:6px;}
+.diet-meals{font-size:13px;color:#166534;line-height:1.8;}
+
+/* ── SAVED ADDRESSES ── */
+.addr-card{background:#f0fdf4;border:2px solid #e5e7eb;border-radius:12px;padding:12px 16px;margin-bottom:10px;cursor:pointer;transition:0.2s;display:flex;align-items:center;gap:10px;}
+.addr-card.selected{border-color:#16a34a;background:#dcfce7;}
+.addr-card i{color:#16a34a;font-size:18px;}
+
+/* ── REVIEW ANALYTICS ── */
+.rating-bar{display:flex;align-items:center;gap:10px;margin-bottom:6px;}
+.rating-bar-fill{height:10px;border-radius:10px;background:linear-gradient(90deg,#16a34a,#22c55e);transition:width 0.5s;}
+
+/* ── DYNAMIC PRICE ── */
+.dynamic-badge{display:inline-block;background:#fef3c7;color:#92400e;padding:3px 10px;border-radius:20px;font-size:11px;font-weight:700;margin-left:8px;}
+.peak-badge{background:#fee2e2;color:#b91c1c;}
+
+/* ── BULK DISCOUNT ── */
+.bulk-badge{background:#dcfce7;color:#15803d;padding:6px 14px;border-radius:10px;font-size:13px;font-weight:700;margin-bottom:10px;display:inline-block;}
+
+/* ── SCROLLBAR ── */
+::-webkit-scrollbar{width:8px;}
+::-webkit-scrollbar-track{background:#dcfce7;}
+::-webkit-scrollbar-thumb{background:#16a34a;border-radius:20px;}
+
+footer{background:#111827;color:#fff;text-align:center;padding:22px;margin-top:36px;}
+</style>
+</head>
+<body>
+
+<!-- ── SPLASH ── -->
+<div id="splashScreen"><div class="splash-logo">healthy bites</div></div>
+<div id="loader"><div class="spin"></div><p>Loading HealthyBites...</p></div>
+<div id="toast"></div>
+<button id="topBtn" onclick="window.scrollTo({top:0,behavior:'smooth'})">↑</button>
+<button id="chatBtn" onclick="toggleChatbot()" title="AI Food Assistant">🤖</button>
+
+<!-- ── CHATBOT WIDGET ── -->
+<div id="chatbot">
+  <div id="chatbot-header">
+    <h3>🤖 AI Food Assistant</h3>
+    <button onclick="toggleChatbot()" style="background:none;border:none;color:#fff;font-size:20px;cursor:pointer;">✕</button>
+  </div>
+  <div id="chatbot-msgs">
+    <div class="chat-msg bot">👋 Vanakkam! I'm your HealthyBites AI assistant. Ask me anything about our food, ingredients, calories, or allergies!</div>
+  </div>
+  <div id="chatbot-input-row">
+    <input id="chatbot-input" placeholder="Ask about food..." onkeydown="if(event.key==='Enter')sendChat()">
+    <button onclick="sendChat()" style="background:#16a34a;color:#fff;border:none;padding:10px 14px;border-radius:10px;cursor:pointer;">➤</button>
+  </div>
+</div>
+
+<!-- ── LOGIN PAGE ── -->
+<div id="loginPage">
+  <div class="lp-food-bg">
+    <img src="https://images.unsplash.com/photo-1512621776951-a57141f2eefd?w=500&auto=format&fit=crop" alt="">
+    <img src="https://images.unsplash.com/photo-1540189549336-e6e99c3679fe?w=500&auto=format&fit=crop" alt="">
+    <img src="https://images.unsplash.com/photo-1546069901-ba9599a7e63c?w=500&auto=format&fit=crop" alt="">
+    <img src="https://images.unsplash.com/photo-1502741338009-cac2772e18bc?w=500&auto=format&fit=crop" alt="">
+    <span class="veg">🌿</span><span class="veg">🍋</span><span class="veg">🥬</span><span class="veg">🌶️</span>
+  </div>
+  <div class="lp-card">
+    <div class="lp-logo-ring"><i class="fa-solid fa-leaf"></i></div>
+    <h2>Login</h2>
+    <p class="sub">More than 1,000 recipes from around the world</p>
+    <div id="loginStep1">
+      <div class="inp-wrap"><i class="fa-solid fa-user"></i><input type="text" id="loginName" placeholder="Enter Food Lover Name" autocomplete="off"></div>
+      <div class="inp-wrap"><i class="fa-solid fa-phone"></i><input type="tel" id="loginPhone" placeholder="Phone Number" autocomplete="off"></div>
+      <div class="inp-wrap"><i class="fa-solid fa-envelope"></i><input type="email" id="loginEmail" placeholder="Email Address" autocomplete="off"></div>
+      <div class="inp-wrap"><i class="fa-solid fa-birthday-cake"></i><input type="date" id="loginBirthday" placeholder="Birthday (for special offers)" autocomplete="off"></div>
+      <button class="lp-btn" onclick="sendOTP()">GET OTP</button>
+    </div>
+    <div id="loginStep2" style="display:none;">
+      <p style="color:#6b7280;font-size:13px;margin-bottom:14px;">Enter the 4-digit OTP sent to your phone</p>
+      <div class="otp-row" id="otpBoxes">
+        <input class="otp-box" maxlength="1" type="tel" oninput="otpNav(this,0)">
+        <input class="otp-box" maxlength="1" type="tel" oninput="otpNav(this,1)">
+        <input class="otp-box" maxlength="1" type="tel" oninput="otpNav(this,2)">
+        <input class="otp-box" maxlength="1" type="tel" oninput="otpNav(this,3)">
+      </div>
+      <p id="otpHint" style="color:#16a34a;font-size:12px;margin-bottom:14px;"></p>
+      <button class="lp-btn" onclick="verifyOTP()">VERIFY OTP</button>
+      <p style="font-size:12px;color:#9ca3af;margin-top:10px;cursor:pointer;" onclick="document.getElementById('loginStep1').style.display='block';document.getElementById('loginStep2').style.display='none';">← Back</p>
+    </div>
+    <div class="lp-divider">Login with</div>
+    <div class="lp-social">
+      <a href="#"><i class="fa-brands fa-facebook-f" style="color:#1877f2;"></i></a>
+      <a href="#"><i class="fa-brands fa-google" style="color:#ea4335;"></i></a>
+      <a href="#"><i class="fa-brands fa-twitter" style="color:#1da1f2;"></i></a>
+    </div>
+  </div>
+</div>
+
+<!-- ── PROFILE POPUP ── -->
+<div id="profilePopup">
+  <div style="background:linear-gradient(135deg,#16a34a,#22c55e);height:100px;border-radius:16px;margin-bottom:52px;position:relative;">
+    <div style="position:absolute;left:50%;bottom:-38px;transform:translateX(-50%);width:76px;height:76px;background:#fff;border-radius:50%;display:flex;justify-content:center;align-items:center;box-shadow:0 6px 16px rgba(0,0,0,0.14);">
+      <i class="fa-solid fa-user" style="font-size:36px;color:#16a34a;"></i>
+    </div>
+  </div>
+  <div style="text-align:center;">
+    <h2 id="ppName" style="font-size:22px;margin-bottom:10px;color:#9cb0db;">-</h2>
+    <div style="background:#f3f4f6;padding:12px;border-radius:12px;margin-bottom:8px;"><p style="font-size:12px;color:gray;margin-bottom:4px;">Phone</p><h3 id="ppPhone" style="color:#16a34a;font-size:17px;">-</h3></div>
+    <div style="background:#f3f4f6;padding:12px;border-radius:12px;margin-bottom:8px;"><p style="font-size:12px;color:gray;margin-bottom:4px;">Email</p><h3 id="ppEmail" style="color:#16a34a;font-size:15px;word-break:break-word;">-</h3></div>
+    <div style="background:#fef3c7;padding:12px;border-radius:12px;margin-bottom:8px;"><p style="font-size:12px;color:gray;margin-bottom:4px;">🎂 Birthday</p><h3 id="ppBirthday" style="color:#92400e;font-size:14px;">-</h3></div>
+    <div style="background:#dcfce7;padding:12px;border-radius:12px;margin-bottom:8px;"><p style="font-size:12px;color:gray;margin-bottom:4px;">🌟 Loyalty Points</p><h3 id="ppPoints" style="color:#16a34a;font-size:20px;font-weight:800;">0 pts</h3></div>
+    <div style="background:#fed7aa;padding:12px;border-radius:12px;margin-bottom:8px;"><p style="font-size:12px;color:gray;margin-bottom:4px;">🔥 Order Streak</p><h3 id="ppStreak" style="color:#92400e;font-size:18px;font-weight:800;">0 days</h3></div>
+    <div style="background:#fef3c7;padding:12px;border-radius:12px;margin-bottom:14px;"><p style="font-size:12px;color:gray;margin-bottom:4px;">🏆 VIP Status</p><h3 id="ppVip" style="color:#92400e;font-size:14px;">Regular Member</h3></div>
+    <button onclick="doLogout()" style="width:100%;padding:13px;border:none;border-radius:11px;background:red;color:#fff;font-size:15px;cursor:pointer;font-weight:bold;">Logout</button>
+  </div>
+</div>
+
+<!-- ── MAIN CONTENT ── -->
+<div id="mainContent" style="display:none;">
+
+<!-- PUSH NOTIFICATION BAR -->
+<div id="pushBar">
+  🔔 Enable notifications to get order updates & flash sale alerts!
+  <button onclick="enablePush()">Enable</button>
+  <button class="close-push" onclick="document.getElementById('pushBar').style.display='none'">✕</button>
+</div>
+
+<!-- BIRTHDAY BANNER -->
+<div id="birthdayBanner">
+  🎂 Happy Birthday! Use code <b>BDAY20</b> for 20% OFF today!
+  <button onclick="applyBirthdayCoupon()">Claim Now 🎁</button>
+  <button onclick="document.getElementById('birthdayBanner').style.display='none'" style="background:none;border:none;color:#fff;margin-left:10px;cursor:pointer;font-size:18px;">✕</button>
+</div>
+
+<!-- FLASH SALE BANNER -->
+<div id="flashBanner">
+  🔥 <span id="flashLabel">Flash Sale!</span> — <span id="flashDiscount"></span>% OFF!
+  <span class="flash-timer" id="flashTimer">00:00</span>
+</div>
+
+<!-- NAVBAR -->
+<nav>
+  <div class="logo"><i class="fa-solid fa-leaf"></i> HealthyBites</div>
+  <div class="menu-toggle" onclick="document.getElementById('navMenu').classList.toggle('open')"><i class="fa-solid fa-bars"></i></div>
+  <ul id="navMenu">
+    <li><a href="#">Home</a></li>
+    <li><a href="#menu">Menu</a></li>
+    <li><a href="#ai-rec">AI Picks</a></li>
+    <li><a href="#diet">Diet Plan</a></li>
+    <li><a href="#combo">Combos</a></li>
+    <li><a href="#order">Order</a></li>
+    <li><a href="#wishlist">Wishlist</a></li>
+    <li><a href="#leaderboard">Leaders</a></li>
+    <li><a href="#nutrition">Nutrition</a></li>
+    <li><a href="#weeklyreport">Weekly Report</a></li>
+    <li><a href="#contact">Contact</a></li>
+    <li><a href="#" onclick="openOwnerLogin();return false;">Owner</a></li>
+  </ul>
+  <div class="nav-right">
+    <button class="lang-btn" onclick="cycleLang()">🌐 <span id="langLabel">EN</span></button>
+    <div id="profileBtn" onclick="toggleProfile()" style="display:none;width:44px;height:44px;border-radius:50%;background:#dcfce7;cursor:pointer;align-items:center;justify-content:center;">
+      <i class="fa-solid fa-user" style="color:#16a34a;font-size:20px;"></i>
+    </div>
+    <div class="dark-toggle" onclick="toggleMode()"><i id="modeIcon" class="fa-solid fa-moon"></i></div>
+    <div class="cart-wrap" onclick="location.href='#order'"><i class="fa-solid fa-cart-shopping"></i><div class="cart-count" id="cartCount">0</div></div>
+  </div>
+</nav>
+
+<!-- HERO -->
+<section class="hero">
+  <video autoplay muted loop playsinline class="hero-video"><source src="https://videos.pexels.com/video-files/3195650/3195650-hd_1920_1080_25fps.mp4" type="video/mp4"></video>
+  <div class="hero-text">
+    <div style="display:inline-block;padding:9px 18px;background:rgba(255,255,255,0.14);border:1px solid rgba(255,255,255,0.22);border-radius:50px;color:#fff;font-size:13px;font-weight:700;margin-bottom:22px;">🔥 100% Organic &amp; Fresh Food</div>
+    <h1 id="heroTitle">Fresh Healthy Food <span>Delivered</span></h1>
+    <p id="heroSub">Healthy meals delivered quickly to your doorstep.</p>
+    <div class="hero-btns">
+      <button class="btn-order" onclick="location.href='#order'" id="heroOrderBtn">Order Now</button>
+      <button class="btn-menu" onclick="location.href='#menu'" id="heroMenuBtn">Explore Menu</button>
+    </div>
+  </div>
+</section>
+
+<!-- ── STREAK BANNER ── -->
+<section class="section" style="background:var(--card);padding:30px 60px;" id="streakSection">
+  <div style="max-width:700px;margin:auto;">
+    <div class="streak-box" id="streakBox">
+      <div>
+        <div style="font-size:36px;">🔥</div>
+      </div>
+      <div>
+        <p style="font-weight:700;font-size:16px;color:#92400e;">Order Streak</p>
+        <div class="streak-num" id="streakNum">0</div>
+        <span class="streak-badge" id="streakLabel">days</span>
+        <p style="font-size:12px;color:#92400e;margin-top:4px;">Order daily for 30 days → earn <b>Health Streak 🏅 + 500 bonus pts!</b></p>
+      </div>
+      <div style="flex:1;text-align:right;">
+        <div style="font-size:36px;" id="streakEmoji">💪</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ── CALORIE GOAL TRACKER ── -->
+<section class="section" id="calSection">
+  <div class="sec-title"><h2>🔥 Daily Calorie Tracker</h2><p id="calSubtitle">Track your calories against your daily goal</p></div>
+  <div class="cal-tracker-box" style="max-width:600px;margin:auto;">
+    <!-- Allergy Filter -->
+    <div style="background:#fef3c7;border-radius:12px;padding:14px;margin-bottom:16px;">
+      <p style="font-weight:700;font-size:14px;color:#92400e;margin-bottom:10px;">🚫 Allergy / Diet Filter</p>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;">
+        <button class="filter-tab" onclick="toggleAllergyFilter(this,'gluten-free')" style="font-size:12px;padding:6px 14px;">🌾 Gluten-Free</button>
+        <button class="filter-tab" onclick="toggleAllergyFilter(this,'nut-free')" style="font-size:12px;padding:6px 14px;">🥜 Nut-Free</button>
+        <button class="filter-tab" onclick="toggleAllergyFilter(this,'dairy-free')" style="font-size:12px;padding:6px 14px;">🥛 Dairy-Free</button>
+        <button class="filter-tab" onclick="toggleAllergyFilter(this,'vegan')" style="font-size:12px;padding:6px 14px;">🌿 Vegan</button>
+        <button class="filter-tab" onclick="toggleAllergyFilter(this,'keto')" style="font-size:12px;padding:6px 14px;">🥑 Keto</button>
+      </div>
+      <p style="font-size:12px;color:#92400e;margin-top:8px;" id="allergyStatus">No filters applied — showing all items.</p>
+    </div>
+    <div style="display:flex;align-items:center;gap:12px;margin-bottom:16px;flex-wrap:wrap;">
+      <label style="font-size:14px;font-weight:600;" id="goalLabel">Daily Goal (kcal):</label>
+      <input type="number" id="calGoalInput" value="2000" min="500" max="5000" step="100" style="padding:8px 14px;border:1.5px solid #d1d5db;border-radius:10px;width:120px;font-size:15px;outline:none;background:var(--card);color:var(--text);" onchange="updateCalTracker()">
+      <button onclick="updateCalTracker()" style="background:#16a34a;color:#fff;border:none;padding:9px 18px;border-radius:10px;cursor:pointer;font-weight:600;">Set</button>
+    </div>
+    <div style="display:flex;justify-content:space-between;font-size:13px;color:#6b7280;margin-bottom:6px;">
+      <span id="calConsumedLabel">Consumed: 0 kcal</span>
+      <span id="calRemainingLabel">Remaining: 2000 kcal</span>
+    </div>
+    <div class="cal-progress"><div class="cal-fill" id="calFill" style="width:0%;"></div></div>
+    <p id="calWarning" style="color:#ef4444;font-size:13px;font-weight:700;margin-top:8px;display:none;">⚠️ You've exceeded your daily calorie goal!</p>
+    <p id="calGood" style="color:#16a34a;font-size:13px;font-weight:700;margin-top:8px;display:none;">✅ Great! You're within your daily goal.</p>
+  </div>
+</section>
+
+<!-- ── AI RECOMMENDER ── -->
+<section id="ai-rec" class="section" style="background:var(--card);">
+  <div class="sec-title"><h2>🤖 AI Meal Recommender</h2><p>Tell us your mood — we'll suggest the right dish!</p></div>
+  <div style="max-width:700px;margin:auto;">
+    <div style="display:flex;gap:10px;flex-wrap:wrap;justify-content:center;margin-bottom:20px;">
+      <button class="mood-btn" onclick="pickMood(this,'energetic')">⚡ Energetic</button>
+      <button class="mood-btn" onclick="pickMood(this,'relaxed')">😌 Relaxed</button>
+      <button class="mood-btn" onclick="pickMood(this,'focused')">🎯 Focused</button>
+      <button class="mood-btn" onclick="pickMood(this,'hungry')">😋 Very Hungry</button>
+      <button class="mood-btn" onclick="pickMood(this,'detox')">🌿 Detox Mode</button>
+    </div>
+    <!-- Smart Reorder Suggestion -->
+    <div id="smartReorderBox" style="display:none;background:#f0fdf4;border:2px solid #bbf7d0;border-radius:14px;padding:16px;margin-bottom:16px;text-align:center;">
+      <p style="font-weight:700;color:#15803d;margin-bottom:8px;">🔁 Smart Suggestion</p>
+      <p style="font-size:13px;color:#166534;margin-bottom:10px;" id="smartReorderText"></p>
+      <button onclick="doSmartReorder()" class="place-btn" style="max-width:220px;margin:0 auto;padding:10px;">↩ Reorder Now</button>
+    </div>
+    <div class="ai-result" id="aiResult"></div>
+  </div>
+</section>
+
+<!-- ── AI DIET PLANNER ── -->
+<section id="diet" class="section">
+  <div class="sec-title"><h2>🥗 AI Diet Planner</h2><p>Enter your goal — get a personalized weekly meal plan!</p></div>
+  <div style="max-width:700px;margin:auto;background:var(--card);padding:30px;border-radius:22px;box-shadow:0 4px 18px rgba(0,0,0,0.08);">
+    <div style="display:flex;gap:12px;flex-wrap:wrap;margin-bottom:16px;">
+      <div style="flex:1;min-width:180px;">
+        <label style="font-size:13px;font-weight:600;display:block;margin-bottom:6px;">Weight Goal</label>
+        <select id="weightGoal" style="width:100%;padding:12px;border:1.5px solid #d1d5db;border-radius:10px;outline:none;background:var(--card);color:var(--text);">
+          <option>Lose Weight</option>
+          <option>Maintain Weight</option>
+          <option>Gain Muscle</option>
+        </select>
+      </div>
+      <div style="flex:1;min-width:180px;">
+        <label style="font-size:13px;font-weight:600;display:block;margin-bottom:6px;">Diet Type</label>
+        <select id="dietType" style="width:100%;padding:12px;border:1.5px solid #d1d5db;border-radius:10px;outline:none;background:var(--card);color:var(--text);">
+          <option>Balanced</option>
+          <option>Vegan</option>
+          <option>Keto</option>
+          <option>Diabetic-Friendly</option>
+          <option>High Protein</option>
+        </select>
+      </div>
+    </div>
+    <button onclick="generateDietPlan()" class="place-btn" style="margin-bottom:0;">🤖 Generate My Meal Plan</button>
+    <div id="dietPlanResult" style="margin-top:16px;display:none;"></div>
+  </div>
+</section>
+
+<!-- ── PHOTO NUTRITION SCAN ── -->
+<section class="section" style="background:var(--card);">
+  <div class="sec-title"><h2>📸 Photo Nutrition Scan</h2><p>Upload a food photo — AI reveals the nutrition info!</p></div>
+  <div style="max-width:500px;margin:auto;text-align:center;">
+    <label for="foodPhotoInput" style="display:block;background:#f0fdf4;border:2px dashed #16a34a;border-radius:18px;padding:36px;cursor:pointer;color:#16a34a;font-size:16px;font-weight:600;">
+      📷 Click to upload food photo
+      <input type="file" id="foodPhotoInput" accept="image/*" style="display:none;" onchange="scanFoodPhoto(this)">
+    </label>
+    <div id="photoScanResult" style="margin-top:20px;display:none;background:var(--card);border-radius:14px;padding:20px;box-shadow:0 2px 12px rgba(0,0,0,0.08);">
+      <img id="photoPreview" style="width:100%;max-height:200px;object-fit:cover;border-radius:10px;margin-bottom:14px;">
+      <div id="photoNutritionInfo"></div>
+    </div>
+  </div>
+</section>
+
+<!-- ── COMBO BUILDER ── -->
+<section id="combo" class="section">
+  <div class="sec-title"><h2>🧩 Combo Builder</h2><p>Drink + Bowl + Snack — get 15% discount on combos!</p></div>
+  <div style="max-width:700px;margin:auto;background:var(--card);padding:30px;border-radius:22px;box-shadow:0 4px 18px rgba(0,0,0,0.08);">
+    <!-- Bulk Discount -->
+    <div id="bulkDiscountBox" style="display:none;margin-bottom:14px;"></div>
+    <p style="font-weight:700;margin-bottom:10px;">🥤 Choose Drink:</p>
+    <div class="combo-picker" id="comboDrink">
+      <div class="combo-item" onclick="pickCombo(this,'drink','Berry Smoothie',249)">🫐 Berry Smoothie ₹249</div>
+      <div class="combo-item" onclick="pickCombo(this,'drink','Mango Lassi',179)">🥭 Mango Lassi ₹179</div>
+      <div class="combo-item" onclick="pickCombo(this,'drink','Green Detox Juice',159)">🥒 Green Detox ₹159</div>
+    </div>
+    <p style="font-weight:700;margin-bottom:10px;">🥣 Choose Bowl:</p>
+    <div class="combo-picker" id="comboBowl">
+      <div class="combo-item" onclick="pickCombo(this,'bowl','Green Bowl',299)">🥑 Green Bowl ₹299</div>
+      <div class="combo-item" onclick="pickCombo(this,'bowl','Protein Bowl',349)">💪 Protein Bowl ₹349</div>
+    </div>
+    <p style="font-weight:700;margin-bottom:10px;">🍿 Choose Snack:</p>
+    <div class="combo-picker" id="comboSnack">
+      <div class="combo-item" onclick="pickCombo(this,'snack','Avocado Toast',219)">🥑 Avocado Toast ₹219</div>
+      <div class="combo-item" onclick="pickCombo(this,'snack','Oat Pancakes',189)">🥞 Oat Pancakes ₹189</div>
+    </div>
+    <div class="combo-price-box" id="comboBox" style="display:none;">
+      <p style="font-size:14px;color:#6b7280;">Original: <s id="comboOriginal"></s> | Discount: <b style="color:#ef4444;">15% OFF</b></p>
+      <p style="font-size:26px;font-weight:800;color:#16a34a;">Combo Total: ₹<span id="comboTotal">0</span></p>
+    </div>
+    <button class="place-btn" onclick="addComboToCart()">🧩 Add Combo to Cart</button>
+  </div>
+</section>
+
+<!-- ── MENU ── -->
+<section id="menu" class="section" style="background:var(--card);">
+  <div class="sec-title">
+    <input type="text" id="searchInput" placeholder="🔍 Search Food..." onkeyup="searchMenu()" style="width:100%;max-width:380px;padding:13px 18px;border-radius:11px;border:1px solid #d1d5db;margin:0 auto 36px;display:block;font-size:15px;outline:none;background:var(--card);color:var(--text);">
+    <h2 id="menuTitle">Explore Menu</h2>
+    <p>Add items to your cart</p>
+  </div>
+  <div style="display:flex;justify-content:center;gap:10px;flex-wrap:wrap;margin-bottom:32px;">
+    <button class="filter-tab active" onclick="filterMenu('all',this)">🍽️ All</button>
+    <button class="filter-tab" onclick="filterMenu('drinks',this)">🥤 Drinks</button>
+    <button class="filter-tab" onclick="filterMenu('bowls',this)">🥣 Bowls</button>
+    <button class="filter-tab" onclick="filterMenu('salads',this)">🥗 Salads</button>
+    <button class="filter-tab" onclick="filterMenu('snacks',this)">🍿 Snacks</button>
+  </div>
+  <div class="cards" id="menuCards">
+
+    <div class="card" data-cat="drinks" data-id="bs" data-name="Berry Smoothie" data-tags="gluten-free,vegan,dairy-free">
+      <div class="badge-pop">Popular</div>
+      <div class="fav" id="fav-bs" data-name="Berry Smoothie" data-price="249" data-img="https://images.unsplash.com/photo-1502741338009-cac2772e18bc?q=80&w=600&auto=format&fit=crop" onclick="toggleWishlist(this)"><i class="fa-solid fa-heart"></i></div>
+      <img src="https://images.unsplash.com/photo-1502741338009-cac2772e18bc?q=80&w=600&auto=format&fit=crop" alt="Berry Smoothie">
+      <h3>Berry Smoothie</h3>
+      <div><span class="allergy-badge">🌿 Vegan</span><span class="allergy-badge">🌾 Gluten-Free</span></div>
+      <p>Fresh berries blended with creamy yogurt &amp; honey.</p>
+      <div class="stars">★★★★★</div>
+      <div class="card-price">₹249 <span class="dynamic-badge" id="dprice-bs"></span></div>
+      <div class="card-cal">🔥 180 kcal</div>
+      <div class="stock-badge" id="stock-bs"></div>
+      <div class="spice-row"><button class="spice-btn" onclick="setSpice(this,'bs','Mild')">🟢 Mild</button><button class="spice-btn active" onclick="setSpice(this,'bs','Medium')">🟡 Medium</button><button class="spice-btn" onclick="setSpice(this,'bs','Spicy')">🔴 Spicy</button></div>
+      <div class="qty-row"><button class="qty-btn" onclick="changeQty('bs',-1)">−</button><span class="qty-val" id="qty-bs">1</span><button class="qty-btn" onclick="changeQty('bs',1)">+</button></div>
+      <button onclick="addToCartQty('Berry Smoothie',249,'bs')">Add To Cart</button>
+      <div style="margin-top:12px;display:flex;gap:8px;justify-content:center;flex-wrap:wrap;">
+        <button onclick="showReviews('Berry Smoothie')" style="background:none;border:1px solid #d1d5db;padding:6px 14px;border-radius:9px;cursor:pointer;font-size:12px;color:var(--text);">💬 Reviews</button>
+        <button onclick="showPhotoReviews('Berry Smoothie')" style="background:none;border:1px solid #d1d5db;padding:6px 14px;border-radius:9px;cursor:pointer;font-size:12px;color:var(--text);">📸 Photos</button>
+      </div>
+    </div>
+
+    <div class="card" data-cat="bowls" data-id="gb" data-name="Green Bowl" data-tags="vegan,gluten-free,keto">
+      <div class="fav" id="fav-gb" data-name="Green Bowl" data-price="299" data-img="https://images.unsplash.com/photo-1512621776951-a57141f2eefd?q=80&w=600&auto=format&fit=crop" onclick="toggleWishlist(this)"><i class="fa-solid fa-heart"></i></div>
+      <img src="https://images.unsplash.com/photo-1512621776951-a57141f2eefd?q=80&w=600&auto=format&fit=crop" alt="Green Bowl">
+      <h3>Green Bowl</h3>
+      <div><span class="allergy-badge">🌿 Vegan</span><span class="allergy-badge">🥑 Keto</span></div>
+      <p>Healthy quinoa, avocado and fresh veggie bowl.</p>
+      <div class="stars">★★★★☆</div>
+      <div class="card-price">₹299 <span class="dynamic-badge" id="dprice-gb"></span></div>
+      <div class="card-cal">🔥 320 kcal</div>
+      <div class="stock-badge" id="stock-gb"></div>
+      <div class="spice-row"><button class="spice-btn active" onclick="setSpice(this,'gb','Mild')">🟢 Mild</button><button class="spice-btn" onclick="setSpice(this,'gb','Medium')">🟡 Medium</button><button class="spice-btn" onclick="setSpice(this,'gb','Spicy')">🔴 Spicy</button></div>
+      <div class="qty-row"><button class="qty-btn" onclick="changeQty('gb',-1)">−</button><span class="qty-val" id="qty-gb">1</span><button class="qty-btn" onclick="changeQty('gb',1)">+</button></div>
+      <button onclick="addToCartQty('Green Bowl',299,'gb')">Add To Cart</button>
+      <div style="margin-top:12px;display:flex;gap:8px;justify-content:center;flex-wrap:wrap;">
+        <button onclick="showReviews('Green Bowl')" style="background:none;border:1px solid #d1d5db;padding:6px 14px;border-radius:9px;cursor:pointer;font-size:12px;color:var(--text);">💬 Reviews</button>
+        <button onclick="showPhotoReviews('Green Bowl')" style="background:none;border:1px solid #d1d5db;padding:6px 14px;border-radius:9px;cursor:pointer;font-size:12px;color:var(--text);">📸 Photos</button>
+      </div>
+    </div>
+
+    <div class="card" data-cat="salads" data-id="hs" data-name="Healthy Salad" data-tags="vegan,gluten-free,keto,nut-free">
+      <div class="badge-pop">Best Seller</div>
+      <div class="fav" id="fav-hs" data-name="Healthy Salad" data-price="199" data-img="https://images.unsplash.com/photo-1546069901-ba9599a7e63c?q=80&w=600&auto=format&fit=crop" onclick="toggleWishlist(this)"><i class="fa-solid fa-heart"></i></div>
+      <img src="https://images.unsplash.com/photo-1546069901-ba9599a7e63c?q=80&w=600&auto=format&fit=crop" alt="Healthy Salad">
+      <h3>Healthy Salad</h3>
+      <div><span class="allergy-badge">🌿 Vegan</span><span class="allergy-badge">🥜 Nut-Free</span></div>
+      <p>Fresh garden vegetables with olive oil dressing.</p>
+      <div class="stars">★★★★☆</div>
+      <div class="card-price">₹199 <span class="dynamic-badge" id="dprice-hs"></span></div>
+      <div class="card-cal">🔥 120 kcal</div>
+      <div class="stock-badge" id="stock-hs"></div>
+      <div class="spice-row"><button class="spice-btn active" onclick="setSpice(this,'hs','Mild')">🟢 Mild</button><button class="spice-btn" onclick="setSpice(this,'hs','Medium')">🟡 Medium</button><button class="spice-btn" onclick="setSpice(this,'hs','Spicy')">🔴 Spicy</button></div>
+      <div class="qty-row"><button class="qty-btn" onclick="changeQty('hs',-1)">−</button><span class="qty-val" id="qty-hs">1</span><button class="qty-btn" onclick="changeQty('hs',1)">+</button></div>
+      <button onclick="addToCartQty('Healthy Salad',199,'hs')">Add To Cart</button>
+      <div style="margin-top:12px;display:flex;gap:8px;justify-content:center;flex-wrap:wrap;">
+        <button onclick="showReviews('Healthy Salad')" style="background:none;border:1px solid #d1d5db;padding:6px 14px;border-radius:9px;cursor:pointer;font-size:12px;color:var(--text);">💬 Reviews</button>
+        <button onclick="showPhotoReviews('Healthy Salad')" style="background:none;border:1px solid #d1d5db;padding:6px 14px;border-radius:9px;cursor:pointer;font-size:12px;color:var(--text);">📸 Photos</button>
+      </div>
+    </div>
+
+    <div class="card" data-cat="drinks" data-id="ml" data-name="Mango Lassi" data-tags="gluten-free,nut-free">
+      <div class="badge-pop">New</div>
+      <div class="fav" id="fav-ml" data-name="Mango Lassi" data-price="179" data-img="https://images.unsplash.com/photo-1610970881699-44a5587cabec?q=80&w=600&auto=format&fit=crop" onclick="toggleWishlist(this)"><i class="fa-solid fa-heart"></i></div>
+      <img src="https://images.unsplash.com/photo-1610970881699-44a5587cabec?q=80&w=600&auto=format&fit=crop" alt="Mango Lassi">
+      <h3>Mango Lassi</h3>
+      <div><span class="allergy-badge">🌾 Gluten-Free</span></div>
+      <p>Thick creamy mango lassi with a pinch of cardamom.</p>
+      <div class="stars">★★★★★</div>
+      <div class="card-price">₹179 <span class="dynamic-badge" id="dprice-ml"></span></div>
+      <div class="card-cal">🔥 210 kcal</div>
+      <div class="stock-badge" id="stock-ml"></div>
+      <div class="spice-row"><button class="spice-btn active" onclick="setSpice(this,'ml','Mild')">🟢 Mild</button><button class="spice-btn" onclick="setSpice(this,'ml','Medium')">🟡 Medium</button><button class="spice-btn" onclick="setSpice(this,'ml','Spicy')">🔴 Spicy</button></div>
+      <div class="qty-row"><button class="qty-btn" onclick="changeQty('ml',-1)">−</button><span class="qty-val" id="qty-ml">1</span><button class="qty-btn" onclick="changeQty('ml',1)">+</button></div>
+      <button onclick="addToCartQty('Mango Lassi',179,'ml')">Add To Cart</button>
+      <div style="margin-top:12px;display:flex;gap:8px;justify-content:center;flex-wrap:wrap;">
+        <button onclick="showReviews('Mango Lassi')" style="background:none;border:1px solid #d1d5db;padding:6px 14px;border-radius:9px;cursor:pointer;font-size:12px;color:var(--text);">💬 Reviews</button>
+        <button onclick="showPhotoReviews('Mango Lassi')" style="background:none;border:1px solid #d1d5db;padding:6px 14px;border-radius:9px;cursor:pointer;font-size:12px;color:var(--text);">📸 Photos</button>
+      </div>
+    </div>
+
+    <div class="card" data-cat="bowls" data-id="pb" data-name="Protein Bowl" data-tags="gluten-free,dairy-free,nut-free">
+      <div class="fav" id="fav-pb" data-name="Protein Bowl" data-price="349" data-img="https://images.unsplash.com/photo-1455619452474-d2be8b1e70cd?q=80&w=600&auto=format&fit=crop" onclick="toggleWishlist(this)"><i class="fa-solid fa-heart"></i></div>
+      <img src="https://images.unsplash.com/photo-1455619452474-d2be8b1e70cd?q=80&w=600&auto=format&fit=crop" alt="Protein Bowl">
+      <h3>Protein Bowl</h3>
+      <div><span class="allergy-badge">💪 High Protein</span><span class="allergy-badge">🌾 Gluten-Free</span></div>
+      <p>Grilled chicken, brown rice and steamed broccoli.</p>
+      <div class="stars">★★★★☆</div>
+      <div class="card-price">₹349 <span class="dynamic-badge" id="dprice-pb"></span></div>
+      <div class="card-cal">🔥 450 kcal</div>
+      <div class="stock-badge" id="stock-pb"></div>
+      <div class="spice-row"><button class="spice-btn" onclick="setSpice(this,'pb','Mild')">🟢 Mild</button><button class="spice-btn active" onclick="setSpice(this,'pb','Medium')">🟡 Medium</button><button class="spice-btn" onclick="setSpice(this,'pb','Spicy')">🔴 Spicy</button></div>
+      <div class="qty-row"><button class="qty-btn" onclick="changeQty('pb',-1)">−</button><span class="qty-val" id="qty-pb">1</span><button class="qty-btn" onclick="changeQty('pb',1)">+</button></div>
+      <button onclick="addToCartQty('Protein Bowl',349,'pb')">Add To Cart</button>
+      <div style="margin-top:12px;display:flex;gap:8px;justify-content:center;flex-wrap:wrap;">
+        <button onclick="showReviews('Protein Bowl')" style="background:none;border:1px solid #d1d5db;padding:6px 14px;border-radius:9px;cursor:pointer;font-size:12px;color:var(--text);">💬 Reviews</button>
+        <button onclick="showPhotoReviews('Protein Bowl')" style="background:none;border:1px solid #d1d5db;padding:6px 14px;border-radius:9px;cursor:pointer;font-size:12px;color:var(--text);">📸 Photos</button>
+      </div>
+    </div>
+
+    <div class="card" data-cat="salads" data-id="cs" data-name="Caesar Salad" data-tags="nut-free">
+      <div class="fav" id="fav-cs" data-name="Caesar Salad" data-price="229" data-img="https://images.unsplash.com/photo-1473093226795-af9932fe5856?q=80&w=600&auto=format&fit=crop" onclick="toggleWishlist(this)"><i class="fa-solid fa-heart"></i></div>
+      <img src="https://images.unsplash.com/photo-1473093226795-af9932fe5856?q=80&w=600&auto=format&fit=crop" alt="Caesar Salad">
+      <h3>Caesar Salad</h3>
+      <div><span class="allergy-badge">🥜 Nut-Free</span></div>
+      <p>Crispy romaine, parmesan, croutons &amp; caesar dressing.</p>
+      <div class="stars">★★★★★</div>
+      <div class="card-price">₹229 <span class="dynamic-badge" id="dprice-cs"></span></div>
+      <div class="card-cal">🔥 280 kcal</div>
+      <div class="stock-badge" id="stock-cs"></div>
+      <div class="spice-row"><button class="spice-btn active" onclick="setSpice(this,'cs','Mild')">🟢 Mild</button><button class="spice-btn" onclick="setSpice(this,'cs','Medium')">🟡 Medium</button><button class="spice-btn" onclick="setSpice(this,'cs','Spicy')">🔴 Spicy</button></div>
+      <div class="qty-row"><button class="qty-btn" onclick="changeQty('cs',-1)">−</button><span class="qty-val" id="qty-cs">1</span><button class="qty-btn" onclick="changeQty('cs',1)">+</button></div>
+      <button onclick="addToCartQty('Caesar Salad',229,'cs')">Add To Cart</button>
+      <div style="margin-top:12px;display:flex;gap:8px;justify-content:center;flex-wrap:wrap;">
+        <button onclick="showReviews('Caesar Salad')" style="background:none;border:1px solid #d1d5db;padding:6px 14px;border-radius:9px;cursor:pointer;font-size:12px;color:var(--text);">💬 Reviews</button>
+        <button onclick="showPhotoReviews('Caesar Salad')" style="background:none;border:1px solid #d1d5db;padding:6px 14px;border-radius:9px;cursor:pointer;font-size:12px;color:var(--text);">📸 Photos</button>
+      </div>
+    </div>
+
+    <div class="card" data-cat="snacks" data-id="at" data-name="Avocado Toast" data-tags="vegan,dairy-free,nut-free">
+      <div class="badge-pop">Trending</div>
+      <div class="fav" id="fav-at" data-name="Avocado Toast" data-price="219" data-img="https://images.unsplash.com/photo-1482049016688-2d3e1b311543?q=80&w=600&auto=format&fit=crop" onclick="toggleWishlist(this)"><i class="fa-solid fa-heart"></i></div>
+      <img src="https://images.unsplash.com/photo-1482049016688-2d3e1b311543?q=80&w=600&auto=format&fit=crop" alt="Avocado Toast">
+      <h3>Avocado Toast</h3>
+      <div><span class="allergy-badge">🌿 Vegan</span><span class="allergy-badge">🥜 Nut-Free</span></div>
+      <p>Multigrain toast topped with smashed avocado &amp; egg.</p>
+      <div class="stars">★★★★☆</div>
+      <div class="card-price">₹219 <span class="dynamic-badge" id="dprice-at"></span></div>
+      <div class="card-cal">🔥 260 kcal</div>
+      <div class="stock-badge" id="stock-at"></div>
+      <div class="spice-row"><button class="spice-btn active" onclick="setSpice(this,'at','Mild')">🟢 Mild</button><button class="spice-btn" onclick="setSpice(this,'at','Medium')">🟡 Medium</button><button class="spice-btn" onclick="setSpice(this,'at','Spicy')">🔴 Spicy</button></div>
+      <div class="qty-row"><button class="qty-btn" onclick="changeQty('at',-1)">−</button><span class="qty-val" id="qty-at">1</span><button class="qty-btn" onclick="changeQty('at',1)">+</button></div>
+      <button onclick="addToCartQty('Avocado Toast',219,'at')">Add To Cart</button>
+      <div style="margin-top:12px;display:flex;gap:8px;justify-content:center;flex-wrap:wrap;">
+        <button onclick="showReviews('Avocado Toast')" style="background:none;border:1px solid #d1d5db;padding:6px 14px;border-radius:9px;cursor:pointer;font-size:12px;color:var(--text);">💬 Reviews</button>
+        <button onclick="showPhotoReviews('Avocado Toast')" style="background:none;border:1px solid #d1d5db;padding:6px 14px;border-radius:9px;cursor:pointer;font-size:12px;color:var(--text);">📸 Photos</button>
+      </div>
+    </div>
+
+    <div class="card" data-cat="drinks" data-id="gd" data-name="Green Detox Juice" data-tags="vegan,gluten-free,keto,dairy-free,nut-free">
+      <div class="fav" id="fav-gd" data-name="Green Detox Juice" data-price="159" data-img="https://images.unsplash.com/photo-1638176066666-ffb2f013c7dd?q=80&w=600&auto=format&fit=crop" onclick="toggleWishlist(this)"><i class="fa-solid fa-heart"></i></div>
+      <img src="https://images.unsplash.com/photo-1638176066666-ffb2f013c7dd?q=80&w=600&auto=format&fit=crop" alt="Green Detox Juice">
+      <h3>Green Detox Juice</h3>
+      <div><span class="allergy-badge">🌿 Vegan</span><span class="allergy-badge">🥑 Keto</span></div>
+      <p>Spinach, cucumber, lemon &amp; ginger cold pressed juice.</p>
+      <div class="stars">★★★★☆</div>
+      <div class="card-price">₹159 <span class="dynamic-badge" id="dprice-gd"></span></div>
+      <div class="card-cal">🔥 90 kcal</div>
+      <div class="stock-badge" id="stock-gd"></div>
+      <div class="spice-row"><button class="spice-btn active" onclick="setSpice(this,'gd','Mild')">🟢 Mild</button><button class="spice-btn" onclick="setSpice(this,'gd','Medium')">🟡 Medium</button><button class="spice-btn" onclick="setSpice(this,'gd','Spicy')">🔴 Spicy</button></div>
+      <div class="qty-row"><button class="qty-btn" onclick="changeQty('gd',-1)">−</button><span class="qty-val" id="qty-gd">1</span><button class="qty-btn" onclick="changeQty('gd',1)">+</button></div>
+      <button onclick="addToCartQty('Green Detox Juice',159,'gd')">Add To Cart</button>
+      <div style="margin-top:12px;display:flex;gap:8px;justify-content:center;flex-wrap:wrap;">
+        <button onclick="showReviews('Green Detox Juice')" style="background:none;border:1px solid #d1d5db;padding:6px 14px;border-radius:9px;cursor:pointer;font-size:12px;color:var(--text);">💬 Reviews</button>
+        <button onclick="showPhotoReviews('Green Detox Juice')" style="background:none;border:1px solid #d1d5db;padding:6px 14px;border-radius:9px;cursor:pointer;font-size:12px;color:var(--text);">📸 Photos</button>
+      </div>
+    </div>
+
+    <div class="card" data-cat="snacks" data-id="op" data-name="Oat Pancakes" data-tags="vegan,nut-free,dairy-free">
+      <div class="fav" id="fav-op" data-name="Oat Pancakes" data-price="189" data-img="https://images.unsplash.com/photo-1567620905732-2d1ec7ab7445?q=80&w=600&auto=format&fit=crop" onclick="toggleWishlist(this)"><i class="fa-solid fa-heart"></i></div>
+      <img src="https://images.unsplash.com/photo-1567620905732-2d1ec7ab7445?q=80&w=600&auto=format&fit=crop" alt="Oat Pancakes">
+      <h3>Oat Pancakes</h3>
+      <div><span class="allergy-badge">🌿 Vegan</span><span class="allergy-badge">🥜 Nut-Free</span></div>
+      <p>Fluffy oat pancakes with fresh berries &amp; maple syrup.</p>
+      <div class="stars">★★★★★</div>
+      <div class="card-price">₹189 <span class="dynamic-badge" id="dprice-op"></span></div>
+      <div class="card-cal">🔥 310 kcal</div>
+      <div class="stock-badge" id="stock-op"></div>
+      <div class="spice-row"><button class="spice-btn active" onclick="setSpice(this,'op','Mild')">🟢 Mild</button><button class="spice-btn" onclick="setSpice(this,'op','Medium')">🟡 Medium</button><button class="spice-btn" onclick="setSpice(this,'op','Spicy')">🔴 Spicy</button></div>
+      <div class="qty-row"><button class="qty-btn" onclick="changeQty('op',-1)">−</button><span class="qty-val" id="qty-op">1</span><button class="qty-btn" onclick="changeQty('op',1)">+</button></div>
+      <button onclick="addToCartQty('Oat Pancakes',189,'op')">Add To Cart</button>
+      <div style="margin-top:12px;display:flex;gap:8px;justify-content:center;flex-wrap:wrap;">
+        <button onclick="showReviews('Oat Pancakes')" style="background:none;border:1px solid #d1d5db;padding:6px 14px;border-radius:9px;cursor:pointer;font-size:12px;color:var(--text);">💬 Reviews</button>
+        <button onclick="showPhotoReviews('Oat Pancakes')" style="background:none;border:1px solid #d1d5db;padding:6px 14px;border-radius:9px;cursor:pointer;font-size:12px;color:var(--text);">📸 Photos</button>
+      </div>
+    </div>
+
+  </div>
+</section>
+
+<!-- ── WISHLIST ── -->
+<section id="wishlist" class="section">
+  <div class="sec-title"><h2>❤️ My Wishlist</h2><p>Saved items — add to cart in one click</p></div>
+  <div class="cards" id="wishlistCards"><p style="color:#9ca3af;text-align:center;">No wishlist items yet. Click the heart icon!</p></div>
+</section>
+
+<!-- ── LEADERBOARD ── -->
+<section id="leaderboard" class="section" style="background:var(--card);">
+  <div class="sec-title"><h2>🏆 Customer Leaderboard</h2><p>Top spenders of the month!</p></div>
+  <div style="max-width:600px;margin:auto;" id="leaderboardList">
+    <p style="color:#9ca3af;text-align:center;">No orders yet this month.</p>
+  </div>
+</section>
+
+<!-- ── WEEKLY NUTRITION REPORT ── -->
+<section id="weeklyreport" class="section">
+  <div class="sec-title"><h2>📊 Weekly Nutrition Report</h2><p>Your food intake summary this week</p></div>
+  <div style="max-width:800px;margin:auto;">
+    <div class="nutrition-week-box">
+      <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:14px;margin-bottom:24px;" id="weeklyStats"></div>
+      <canvas id="weeklyChart" style="background:#fff;padding:16px;border-radius:14px;" height="100"></canvas>
+    </div>
+    <div style="margin-top:20px;background:var(--card);border-radius:16px;padding:20px;box-shadow:0 2px 10px rgba(0,0,0,0.06);">
+      <h3 style="margin-bottom:14px;color:#16a34a;">📋 Review Analytics</h3>
+      <div id="reviewAnalytics"></div>
+    </div>
+  </div>
+</section>
+
+<!-- ── ORDER SECTION ── -->
+<section id="order" class="section" style="background:var(--card);">
+  <div class="sec-title"><h2>Your Order</h2></div>
+  <div class="order-box">
+
+    <!-- TRACKING -->
+    <div id="trackingSection" style="display:none;margin-bottom:24px;">
+      <h3 style="margin-bottom:8px;">📍 Order Tracking</h3>
+      <div class="eta-badge" id="etaBadge" style="display:none;"></div>
+      <div class="track-bar">
+        <div class="track-step done" id="ts1"><div class="dot">✓</div><span>Placed</span></div>
+        <div class="track-line" id="tl1"></div>
+        <div class="track-step" id="ts2"><div class="dot">🍳</div><span>Preparing</span></div>
+        <div class="track-line" id="tl2"></div>
+        <div class="track-step" id="ts3"><div class="dot">🛵</div><span>On the Way</span></div>
+        <div class="track-line" id="tl3"></div>
+        <div class="track-step" id="ts4"><div class="dot">✅</div><span>Delivered</span></div>
+      </div>
+    </div>
+
+    <!-- LIVE MAP -->
+    <div id="liveMapSection">
+      <h3 style="margin-bottom:10px;">🗺️ Live Delivery Map</h3>
+      <iframe id="liveMapFrame" src="" allowfullscreen loading="lazy"></iframe>
+    </div>
+
+    <!-- LOYALTY -->
+    <div class="points-bar">
+      <div><p style="font-size:12px;color:#6b7280;">🌟 Your Loyalty Points</p><div class="pts" id="loyaltyDisplay">0 pts</div><p style="font-size:11px;color:#6b7280;">Every ₹10 = 1 point | 100 pts = ₹50 off</p></div>
+      <button class="redeem-btn" onclick="redeemPoints()">Redeem</button>
+    </div>
+
+    <!-- REFER -->
+    <div class="refer-box">
+      <p style="font-weight:700;font-size:16px;color:#15803d;">🤝 Refer &amp; Earn ₹50!</p>
+      <p style="font-size:13px;color:#166534;margin:6px 0;">Invite a friend — both get ₹50 discount!</p>
+      <div class="refer-code" id="referCode">HB0000</div>
+      <button onclick="copyRefer()" style="background:#16a34a;color:#fff;border:none;padding:10px 24px;border-radius:10px;cursor:pointer;font-weight:700;">📋 Copy Code</button>
+      <button onclick="shareWhatsApp()" style="background:#25d366;color:#fff;border:none;padding:10px 24px;border-radius:10px;cursor:pointer;font-weight:700;margin-left:8px;">📱 Share on WhatsApp</button>
+    </div>
+
+    <!-- GROUP ORDER -->
+    <div style="background:#f0fdf4;border-radius:14px;padding:16px;margin-bottom:18px;">
+      <h3 style="margin-bottom:10px;color:#15803d;">👥 Group Order</h3>
+      <p style="font-size:13px;color:#166534;margin-bottom:10px;">Share your cart link — friends add their items, one checkout!</p>
+      <div id="groupCart"><p style="color:#9ca3af;font-size:13px;">No group members yet.</p></div>
+      <button onclick="shareGroupOrder()" style="background:#16a34a;color:#fff;border:none;padding:10px 20px;border-radius:10px;cursor:pointer;font-weight:700;">🔗 Share Group Cart Link</button>
+    </div>
+
+    <!-- CART ITEMS -->
+    <div id="cartItems"><p style="color:#9ca3af;">No items added yet.</p></div>
+
+    <!-- BULK DISCOUNT INFO -->
+    <div id="bulkCartInfo" style="display:none;background:#dcfce7;border-radius:10px;padding:10px 14px;margin-bottom:12px;font-size:13px;font-weight:700;color:#15803d;"></div>
+
+    <!-- TOTAL -->
+    <div class="total-box">
+      <div>Subtotal: ₹<span id="subtotalPrice">0</span></div>
+      <div id="discountLine" style="color:#ef4444;display:none;">Discount: -₹<span id="discountAmt">0</span></div>
+      <div style="font-size:22px;margin-top:6px;">Total: ₹<span id="totalPrice">0</span></div>
+      <div style="font-size:13px;color:#16a34a;margin-top:4px;">🔥 Total Calories: <span id="totalCal">0</span> kcal</div>
+    </div>
+
+    <!-- COUPON -->
+    <div class="coupon-row">
+      <input type="text" id="couponInput" placeholder="🎟️ Coupon Code (Try: HEALTHY10, FRESH20, SAVE50, BDAY20)">
+      <button onclick="applyCoupon()">Apply</button>
+    </div>
+
+    <!-- SAVED ADDRESSES -->
+    <div style="margin-bottom:18px;">
+      <h3 style="margin-bottom:10px;font-size:15px;">📍 Saved Addresses</h3>
+      <div id="savedAddressList"></div>
+      <button onclick="openAddressModal()" style="background:none;border:1.5px dashed #16a34a;color:#16a34a;padding:10px 18px;border-radius:10px;cursor:pointer;font-weight:600;font-size:13px;">+ Add New Address</button>
+    </div>
+
+    <!-- SCHEDULED DELIVERY -->
+    <div style="background:#eff6ff;border-radius:14px;padding:16px;margin-bottom:18px;">
+      <h3 style="color:#1d4ed8;margin-bottom:10px;">📅 Schedule Delivery</h3>
+      <p style="font-size:13px;color:#1e40af;margin-bottom:10px;">Want delivery later? Pick a date &amp; time!</p>
+      <div style="display:flex;gap:10px;flex-wrap:wrap;">
+        <input type="date" id="scheduleDate" style="padding:10px;border:1.5px solid #bfdbfe;border-radius:10px;outline:none;font-size:14px;background:var(--card);color:var(--text);flex:1;">
+        <input type="time" id="scheduleTime" style="padding:10px;border:1.5px solid #bfdbfe;border-radius:10px;outline:none;font-size:14px;background:var(--card);color:var(--text);flex:1;">
+      </div>
+      <p id="scheduleStatus" style="font-size:12px;color:#1d4ed8;margin-top:8px;"></p>
+    </div>
+
+    <!-- SUBSCRIPTION -->
+    <div style="background:#ede9fe;border-radius:14px;padding:16px;margin-bottom:18px;">
+      <h3 style="color:#5b21b6;margin-bottom:8px;">📅 Meal Subscription</h3>
+      <p style="font-size:13px;color:#6d28d9;margin-bottom:10px;">Subscribe for auto-delivery — save 10% every week!</p>
+      <div style="display:flex;gap:10px;flex-wrap:wrap;">
+        <button onclick="subscribeMeal('weekly')" style="background:#7c3aed;color:#fff;border:none;padding:10px 18px;border-radius:10px;cursor:pointer;font-weight:600;">📦 Weekly Plan</button>
+        <button onclick="subscribeMeal('monthly')" style="background:#5b21b6;color:#fff;border:none;padding:10px 18px;border-radius:10px;cursor:pointer;font-weight:600;">📦 Monthly Plan</button>
+        <button onclick="pauseSubscription()" id="pauseSubBtn" style="background:#e5e7eb;color:#374151;border:none;padding:10px 18px;border-radius:10px;cursor:pointer;font-weight:600;display:none;">⏸ Pause</button>
+      </div>
+      <p id="subStatus" style="font-size:12px;color:#6d28d9;margin-top:8px;"></p>
+    </div>
+
+    <form onsubmit="placeOrder(event)">
+      <input type="text" id="custName" placeholder="Full Name" required>
+      <input type="tel" id="custPhone" placeholder="Phone Number" required>
+      <input type="text" id="custAddr" placeholder="Delivery Address" required>
+
+      <div id="locationBar">
+        <p>📍 Share your live location for faster delivery</p>
+        <div class="loc-text" id="locText">Location not shared yet</div>
+        <button type="button" class="loc-btn" onclick="getLocation()">📡 Share My Location</button>
+        <div id="locMapLink" style="margin-top:6px;display:none;"></div>
+      </div>
+
+      <textarea rows="3" placeholder="Additional Notes (optional)" id="orderNotes"></textarea>
+
+      <p style="font-weight:700;font-size:15px;margin-bottom:12px;">💳 Payment Method</p>
+      <div style="display:flex;gap:12px;margin-bottom:20px;flex-wrap:wrap;">
+        <label class="pay-opt selected" id="pay-cod"><input type="radio" name="payment" value="cod" checked onchange="selectPay('cod')"><span><i class="fa-solid fa-money-bill-wave"></i> Cash on Delivery</span></label>
+        <label class="pay-opt" id="pay-online"><input type="radio" name="payment" value="online" onchange="selectPay('online')"><span><i class="fa-solid fa-credit-card"></i> Online Payment</span></label>
+        <label class="pay-opt" id="pay-wa"><input type="radio" name="payment" value="whatsapp" onchange="selectPay('whatsapp')"><span>📱 WhatsApp Pay</span></label>
+      </div>
+
+      <div id="onlineOptions" style="display:none;background:#f0fdf4;border:1px solid #bbf7d0;border-radius:14px;padding:16px;margin-bottom:18px;">
+        <p style="font-size:13px;font-weight:700;color:#15803d;margin-bottom:12px;">Select Payment App</p>
+        <div style="display:flex;gap:10px;flex-wrap:wrap;">
+          <button type="button" class="pay-app-btn" onclick="selectApp(this,'UPI/GPay')">📱 GPay</button>
+          <button type="button" class="pay-app-btn" onclick="selectApp(this,'PhonePe')">💜 PhonePe</button>
+          <button type="button" class="pay-app-btn" onclick="selectApp(this,'Paytm')">🔵 Paytm</button>
+          <button type="button" class="pay-app-btn" onclick="selectApp(this,'Net Banking')">🏦 Net Banking</button>
+          <button type="button" class="pay-app-btn" onclick="selectApp(this,'Card')">💳 Card</button>
+        </div>
+        <p id="selectedApp" style="margin-top:10px;font-size:13px;color:#16a34a;font-weight:600;display:none;"></p>
+      </div>
+
+      <button class="place-btn" type="submit">✅ Place Order</button>
+      <button class="place-btn" type="button" onclick="downloadBill()" style="background:linear-gradient(45deg,#0ea5e9,#38bdf8);">📄 Download Bill</button>
+      <button class="place-btn" type="button" onclick="showHistory()" style="background:linear-gradient(45deg,#7c3aed,#a78bfa);">📋 Order History</button>
+    </form>
+  </div>
+
+  <!-- SPIN WHEEL -->
+  <div id="spinSection" style="display:none;background:var(--card);border-radius:22px;padding:30px;text-align:center;max-width:400px;margin:20px auto;box-shadow:0 4px 18px rgba(0,0,0,0.08);">
+    <h3 style="margin-bottom:14px;color:#16a34a;">🎡 Spin &amp; Win!</h3>
+    <p style="font-size:13px;color:#6b7280;margin-bottom:16px;">Congratulations on your order! Spin to win a bonus coupon!</p>
+    <canvas id="wheelCanvas" width="280" height="280"></canvas>
+    <br>
+    <button onclick="spinWheel()" id="spinBtn" style="background:linear-gradient(45deg,#ef4444,#f97316);color:#fff;border:none;padding:14px 36px;border-radius:12px;font-size:16px;cursor:pointer;font-weight:700;margin-top:16px;">🎯 SPIN!</button>
+    <p id="spinResult" style="margin-top:14px;font-size:16px;font-weight:700;color:#16a34a;"></p>
+  </div>
+
+  <!-- SCRATCH CARD (every 5th order) -->
+  <div id="scratchSection" style="display:none;background:var(--card);border-radius:22px;padding:30px;text-align:center;max-width:400px;margin:20px auto;box-shadow:0 4px 18px rgba(0,0,0,0.08);">
+    <h3 style="margin-bottom:10px;color:#f97316;">🎫 Scratch Card!</h3>
+    <p style="font-size:13px;color:#6b7280;margin-bottom:14px;">Every 5th order — scratch to reveal your prize!</p>
+    <div class="scratch-card-wrap">
+      <div class="scratch-prize" id="scratchPrize">🎁</div>
+      <canvas id="scratchCanvas" width="220" height="120"></canvas>
+    </div>
+    <p style="font-size:12px;color:#9ca3af;margin-top:8px;">Draw on the card to reveal your prize!</p>
+  </div>
+
+  <!-- POST-DELIVERY RATING -->
+  <div id="ratingPopup" style="display:none;position:fixed;bottom:80px;left:50%;transform:translateX(-50%);background:#fff;border-radius:18px;padding:22px;box-shadow:0 12px 36px rgba(0,0,0,0.22);z-index:9998;width:300px;text-align:center;">
+    <p style="font-weight:700;font-size:15px;margin-bottom:10px;">⭐ Rate your meal!</p>
+    <p style="font-size:13px;color:#6b7280;margin-bottom:12px;">How was your order?</p>
+    <div style="font-size:28px;margin-bottom:12px;">
+      <span onclick="setDeliveryRating(1)" style="cursor:pointer;">⭐</span>
+      <span onclick="setDeliveryRating(2)" style="cursor:pointer;">⭐</span>
+      <span onclick="setDeliveryRating(3)" style="cursor:pointer;">⭐</span>
+      <span onclick="setDeliveryRating(4)" style="cursor:pointer;">⭐</span>
+      <span onclick="setDeliveryRating(5)" style="cursor:pointer;">⭐</span>
+    </div>
+    <button onclick="submitDeliveryRating()" class="place-btn" style="margin:0;padding:10px;">Submit Rating</button>
+    <button onclick="document.getElementById('ratingPopup').style.display='none'" style="background:none;border:none;color:#9ca3af;cursor:pointer;font-size:13px;margin-top:8px;display:block;width:100%;">Skip</button>
+  </div>
+
+</section>
+
+<!-- ── NUTRITION ── -->
+<section id="nutrition" class="section" style="background:var(--card);">
+  <div class="sec-title"><h2>Nutrition Facts</h2><p>Healthy food gives healthy life</p></div>
+  <div class="cards">
+    <div class="card"><i class="fa-solid fa-heart-pulse" style="font-size:50px;color:#16a34a;margin-bottom:16px;"></i><h3>High Protein</h3><p>Helps build muscles and keeps your body strong.</p><div class="card-price">25g Protein</div></div>
+    <div class="card"><i class="fa-solid fa-leaf" style="font-size:50px;color:#16a34a;margin-bottom:16px;"></i><h3>Fiber Rich</h3><p>Improves digestion and keeps your stomach healthy.</p><div class="card-price">12g Fiber</div></div>
+    <div class="card"><i class="fa-solid fa-apple-whole" style="font-size:50px;color:#16a34a;margin-bottom:16px;"></i><h3>Fresh Vitamins</h3><p>Fresh fruits and vegetables full of vitamins.</p><div class="card-price">100% Fresh</div></div>
+  </div>
+</section>
+
+<!-- ── CONTACT ── -->
+<section id="contact" class="section">
+  <div class="sec-title"><h2>Contact Us</h2><p>We are here to help anytime</p></div>
+  <div class="order-box">
+    <form onsubmit="event.preventDefault();showToast('📩 Message Sent!');">
+      <input type="text" placeholder="Your Name" required>
+      <input type="email" placeholder="Your Email" required>
+      <textarea rows="5" placeholder="Your Message"></textarea>
+      <button class="place-btn" type="submit">Send Message</button>
+    </form>
+  </div>
+</section>
+
+<!-- ── OWNER PANEL ── -->
+<section id="ownerPanel" style="display:none;padding:60px 40px;background:var(--bg);">
+  <div class="sec-title"><h2>👑 Owner Dashboard</h2></div>
+  <div class="order-box">
+    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:18px;margin-bottom:26px;">
+      <div style="background:#dcfce7;padding:22px;border-radius:16px;text-align:center;"><h3 style="color:#15803d;margin-bottom:8px;">Today Income</h3><h1 style="color:#166534;">₹<span id="dailySales">0</span></h1></div>
+      <div style="background:#dbeafe;padding:22px;border-radius:16px;text-align:center;"><h3 style="color:#1d4ed8;margin-bottom:8px;">Monthly Income</h3><h1 style="color:#1e3a8a;">₹<span id="monthlySales">0</span></h1></div>
+      <div style="background:#fef3c7;padding:22px;border-radius:16px;text-align:center;"><h3 style="color:#92400e;margin-bottom:8px;">Customers</h3><h1 style="color:#78350f;"><span id="totalCustomers">0</span></h1></div>
+      <div style="background:#fee2e2;padding:22px;border-radius:16px;text-align:center;"><h3 style="color:#b91c1c;margin-bottom:8px;">Best Seller</h3><h1 style="color:#7f1d1d;font-size:20px;"><span id="bestProduct">-</span></h1></div>
+      <div style="background:#ede9fe;padding:22px;border-radius:16px;text-align:center;"><h3 style="color:#5b21b6;margin-bottom:8px;">Avg Rating</h3><h1 style="color:#4c1d95;"><span id="avgRating">-</span>⭐</h1></div>
+    </div>
+
+    <!-- DYNAMIC PRICING MANAGER -->
+    <div style="background:#fef3c7;border-radius:14px;padding:20px;margin-bottom:22px;border:1px solid #fde68a;">
+      <h3 style="color:#92400e;margin-bottom:12px;">💰 Dynamic Pricing Manager</h3>
+      <p style="font-size:13px;color:#92400e;margin-bottom:10px;">Peak hours (12-2pm, 7-9pm) — set surge price. Off-peak — set discount.</p>
+      <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:8px;">
+        <select id="pricingMode" style="padding:10px;border:1.5px solid #fde68a;border-radius:10px;background:#fff;color:#92400e;font-size:14px;">
+          <option value="normal">Normal Pricing</option>
+          <option value="peak">Peak Hours (+20%)</option>
+          <option value="offpeak">Off-Peak Discount (-10%)</option>
+        </select>
+        <button onclick="applyDynamicPricing()" style="background:#f59e0b;color:#fff;border:none;padding:10px 20px;border-radius:10px;cursor:pointer;font-weight:700;">Apply Pricing</button>
+      </div>
+      <p id="pricingStatus" style="font-size:13px;color:#92400e;"></p>
+    </div>
+
+    <!-- DAILY EMAIL REPORT -->
+    <div style="background:#dcfce7;border-radius:14px;padding:20px;margin-bottom:22px;">
+      <h3 style="color:#15803d;margin-bottom:10px;">📧 Daily Email Report</h3>
+      <p style="font-size:13px;color:#166534;margin-bottom:10px;">Send today's sales summary to your email!</p>
+      <button onclick="sendDailyEmailReport()" style="background:#16a34a;color:#fff;border:none;padding:10px 20px;border-radius:10px;cursor:pointer;font-weight:700;">📤 Send Daily Report</button>
+      <p id="emailReportStatus" style="font-size:13px;color:#16a34a;margin-top:8px;"></p>
+    </div>
+
+    <!-- FLASH SALE MANAGER -->
+    <div style="background:#fff7ed;border-radius:14px;padding:20px;margin-bottom:22px;border:1px solid #fed7aa;">
+      <h3 style="color:#c2410c;margin-bottom:12px;">🔥 Flash Sale Manager</h3>
+      <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:10px;">
+        <input class="flash-input" id="flashItemInput" placeholder="Item name" style="flex:1;min-width:180px;">
+        <input class="flash-input" type="number" id="flashPct" placeholder="Discount %" min="5" max="70" style="width:120px;">
+        <input class="flash-input" type="number" id="flashMins" placeholder="Duration (mins)" min="5" max="120" style="width:150px;">
+        <button onclick="startFlashSale()" style="background:#ef4444;color:#fff;border:none;padding:10px 20px;border-radius:10px;cursor:pointer;font-weight:700;">🚀 Start Flash Sale</button>
+        <button onclick="stopFlashSale()" style="background:#6b7280;color:#fff;border:none;padding:10px 16px;border-radius:10px;cursor:pointer;font-weight:600;">Stop</button>
+      </div>
+      <p id="flashStatus" style="font-size:13px;color:#c2410c;"></p>
+    </div>
+
+    <!-- STOCK MANAGER -->
+    <div style="background:#f0fdf4;border-radius:14px;padding:20px;margin-bottom:22px;">
+      <h3 style="color:#15803d;margin-bottom:14px;">📦 Stock Manager (Auto Sold-Out)</h3>
+      <div id="stockManager"></div>
+    </div>
+
+    <!-- RESTOCK ALERT -->
+    <div style="background:#eff6ff;border-radius:14px;padding:20px;margin-bottom:22px;">
+      <h3 style="color:#1d4ed8;margin-bottom:10px;">🔔 Restock Alert Manager</h3>
+      <p style="font-size:13px;color:#1e40af;margin-bottom:10px;">Customers waiting for sold-out items:</p>
+      <div id="restockWaitlist"><p style="color:#9ca3af;font-size:13px;">No waitlist yet.</p></div>
+    </div>
+
+    <!-- ETA SETTER -->
+    <div style="background:#eff6ff;border-radius:14px;padding:20px;margin-bottom:22px;">
+      <h3 style="color:#1d4ed8;margin-bottom:10px;">⏱ Live ETA Setter</h3>
+      <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center;">
+        <input type="number" id="etaInput" placeholder="ETA in minutes" min="5" max="120" style="padding:10px;border:1.5px solid #bfdbfe;border-radius:10px;width:160px;outline:none;font-size:14px;">
+        <button onclick="setETA()" style="background:#2563eb;color:#fff;border:none;padding:10px 20px;border-radius:10px;cursor:pointer;font-weight:700;">Set ETA</button>
+      </div>
+      <p id="etaStatus" style="font-size:13px;color:#1d4ed8;margin-top:8px;"></p>
+    </div>
+
+    <!-- FILTERS & EXPORT -->
+    <div style="display:flex;gap:12px;flex-wrap:wrap;margin-bottom:22px;">
+      <input type="date" id="filterDate" style="padding:10px;border-radius:9px;border:1px solid #d1d5db;background:var(--card);color:var(--text);">
+      <button onclick="filterByDate()" class="place-btn" style="max-width:140px;padding:10px;">Filter</button>
+      <button onclick="exportCSV()" class="place-btn" style="max-width:160px;padding:10px;background:linear-gradient(45deg,#0ea5e9,#38bdf8);">📥 Export CSV</button>
+      <button onclick="clearSales()" class="place-btn" style="max-width:140px;padding:10px;background:red;">Clear Sales</button>
+    </div>
+
+    <!-- CHARTS -->
+    <h3 style="margin-bottom:14px;">Sales Chart</h3>
+    <canvas id="salesChart" style="background:#fff;padding:16px;border-radius:16px;margin-bottom:24px;"></canvas>
+    <h3 style="margin-bottom:14px;">Revenue Split (Pie)</h3>
+    <canvas id="pieChart" style="background:#fff;padding:16px;border-radius:16px;margin-bottom:24px;max-height:300px;"></canvas>
+
+    <h3 style="margin-bottom:14px;">Low Stock Alert</h3>
+    <div id="lowStock"></div>
+    <h3 style="margin:18px 0 14px;">Customer Orders</h3>
+    <div id="customerList"></div>
+  </div>
+</section>
+
+<!-- ── OWNER LOGIN POPUP ── -->
+<div id="ownerLoginPopup" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,0.65);z-index:99999;justify-content:center;align-items:center;">
+  <div style="background:#fff;border-radius:22px;padding:36px;width:100%;max-width:360px;text-align:center;box-shadow:0 18px 44px rgba(0,0,0,0.28);animation:popup 0.35s ease;">
+    <div style="width:72px;height:72px;background:#0a0a0a;border-radius:50%;display:flex;justify-content:center;align-items:center;margin:auto auto 18px;"><i class="fa-solid fa-user-tie" style="font-size:34px;color:#16a34a;"></i></div>
+    <h2 style="color:#16a34a;margin-bottom:6px;">Owner Login</h2>
+    <p style="color:gray;margin-bottom:22px;font-size:13px;">Password: owner123</p>
+    <input type="password" id="ownerPwd" placeholder="Password" style="width:100%;padding:14px;border:2px solid #e5e7eb;border-radius:11px;outline:none;font-size:15px;margin-bottom:16px;" onkeydown="if(event.key==='Enter')checkOwner()">
+    <button onclick="checkOwner()" style="width:100%;padding:14px;border:none;border-radius:11px;background:linear-gradient(135deg,#16a34a,#22c55e);color:#fff;font-size:16px;font-weight:700;cursor:pointer;margin-bottom:10px;">Open Dashboard</button>
+    <button onclick="document.getElementById('ownerLoginPopup').style.display='none'" style="width:100%;padding:12px;border:none;border-radius:11px;background:#f3f4f6;color:#374151;font-size:14px;cursor:pointer;">Cancel</button>
+    <p id="ownerErr" style="color:red;margin-top:10px;display:none;">❌ Wrong password!</p>
+  </div>
+</div>
+
+<!-- ── SAVED ADDRESS MODAL ── -->
+<div class="modal-overlay" id="addressModal" onclick="if(event.target===this)this.style.display='none'">
+  <div class="modal-box">
+    <h2 style="margin-bottom:16px;color:#16a34a;">📍 Add New Address</h2>
+    <select id="addrType" style="width:100%;padding:12px;border:1.5px solid #d1d5db;border-radius:10px;margin-bottom:12px;outline:none;background:#fff;color:#111;">
+      <option value="home">🏠 Home</option>
+      <option value="office">🏢 Office</option>
+      <option value="other">📍 Other</option>
+    </select>
+    <input type="text" id="addrInput" placeholder="Full address" style="width:100%;padding:12px;border:1.5px solid #d1d5db;border-radius:10px;margin-bottom:12px;outline:none;font-size:14px;">
+    <button onclick="saveAddress()" class="place-btn" style="margin:0;">Save Address</button>
+  </div>
+</div>
+
+<!-- ── REVIEWS MODAL ── -->
+<div class="modal-overlay" id="reviewModal" onclick="if(event.target===this)this.style.display='none'">
+  <div class="modal-box" style="max-width:500px;max-height:80vh;overflow-y:auto;">
+    <h2 id="reviewTitle" style="margin-bottom:16px;color:#16a34a;">Reviews</h2>
+    <div id="reviewsList" style="margin-bottom:16px;"></div>
+    <hr style="margin-bottom:16px;">
+    <h3 style="margin-bottom:10px;font-size:16px;">Write a Review</h3>
+    <div class="review-stars" id="starPicker">
+      <span onclick="pickStar(1)">★</span><span onclick="pickStar(2)">★</span><span onclick="pickStar(3)">★</span><span onclick="pickStar(4)">★</span><span onclick="pickStar(5)">★</span>
+    </div>
+    <textarea id="reviewText" rows="3" placeholder="Your review..." style="width:100%;padding:12px;border:1px solid #d1d5db;border-radius:11px;outline:none;font-size:14px;margin-bottom:12px;background:var(--card);color:var(--text);"></textarea>
+    <button onclick="submitReview()" class="place-btn" style="margin:0;">Submit Review</button>
+  </div>
+</div>
+
+<!-- ── PHOTO REVIEWS MODAL ── -->
+<div class="modal-overlay" id="photoReviewModal" onclick="if(event.target===this)this.style.display='none'">
+  <div class="modal-box" style="max-width:520px;max-height:80vh;overflow-y:auto;">
+    <h2 id="photoReviewTitle" style="margin-bottom:16px;color:#16a34a;">📸 Photo Reviews</h2>
+    <div id="photoReviewsList" style="margin-bottom:16px;"></div>
+    <hr style="margin-bottom:16px;">
+    <h3 style="margin-bottom:10px;font-size:16px;">Add Photo Review</h3>
+    <label style="display:block;background:#f0fdf4;border:2px dashed #16a34a;border-radius:12px;padding:20px;text-align:center;cursor:pointer;color:#16a34a;font-weight:600;margin-bottom:12px;">
+      📷 Upload Food Photo
+      <input type="file" id="photoReviewFile" accept="image/*" style="display:none;" onchange="previewPhotoReview(this)">
+    </label>
+    <img id="photoReviewPreview" style="width:100%;max-height:160px;object-fit:cover;border-radius:10px;display:none;margin-bottom:10px;">
+    <textarea id="photoReviewText" rows="2" placeholder="Caption..." style="width:100%;padding:12px;border:1px solid #d1d5db;border-radius:11px;outline:none;font-size:14px;margin-bottom:12px;background:var(--card);color:var(--text);"></textarea>
+    <button onclick="submitPhotoReview()" class="place-btn" style="margin:0;">Submit Photo Review</button>
+  </div>
+</div>
+
+<!-- ── ORDER HISTORY MODAL ── -->
+<div class="modal-overlay" id="historyModal" onclick="if(event.target===this)this.style.display='none'">
+  <div class="modal-box" style="max-width:500px;max-height:80vh;overflow-y:auto;">
+    <h2 style="margin-bottom:16px;color:#16a34a;">📋 Order History</h2>
+    <div id="historyList"></div>
+    <button onclick="reorderLast()" class="place-btn" style="margin-top:16px;">🔁 Reorder Last</button>
+  </div>
+</div>
+
+<footer><p>© 2026 HealthyBites — Fresh Food, Healthy Life 🌿</p></footer>
+
+<script>
+// ─────────── STATE ───────────
+let cart=[], sales=JSON.parse(localStorage.getItem('hb_sales'))||[], customers=JSON.parse(localStorage.getItem('hb_customers'))||[], dailyProducts=JSON.parse(localStorage.getItem('hb_dailyProd'))||{}, invoiceNo=Number(localStorage.getItem('hb_invoiceNo'))||1, loyaltyPoints=Number(localStorage.getItem('hb_points'))||0, wishlist=JSON.parse(localStorage.getItem('hb_wishlist'))||[], reviews=JSON.parse(localStorage.getItem('hb_reviews'))||{}, photoReviews=JSON.parse(localStorage.getItem('hb_photoReviews'))||{}, orderHistory=JSON.parse(localStorage.getItem('hb_history'))||[], stockData=JSON.parse(localStorage.getItem('hb_stock'))||{bs:15,gb:12,hs:20,ml:18,pb:10,cs:14,at:16,gd:22,op:11}, savedAddresses=JSON.parse(localStorage.getItem('hb_addresses'))||[], orderStreak=Number(localStorage.getItem('hb_streak'))||0, lastOrderDate=localStorage.getItem('hb_lastOrderDate')||'', weeklyNutrition=JSON.parse(localStorage.getItem('hb_weeklyNutrition'))||{cal:0,protein:0,carbs:0,fat:0,fiber:0,orders:0}, deliveryRatings=JSON.parse(localStorage.getItem('hb_deliveryRatings'))||[], restockWaitlist=JSON.parse(localStorage.getItem('hb_restock'))||{}, pricingMode='normal';
+
+const OWNER_PASS='owner123', OWNER_EMAIL='ipakialakshmiipakialakshmi@gmail.com', WHATSAPP_OWNER='919876543210';
+const COUPONS={HEALTHY10:10,FRESH20:20,SAVE50:50,BDAY20:20};
+
+let appliedDiscount=0,appliedCoupon='',redeemUsed=false,selectedPayment='cod',selectedPayApp='',spiceChoices={},qtyChoices={bs:1,gb:1,hs:1,ml:1,pb:1,cs:1,at:1,gd:1,op:1},currentReviewItem='',pickedStar=5,comboSelections={drink:null,bowl:null,snack:null},userLocation=null,simOTP='',currentLang='en',calGoal=2000,todayCalConsumed=0,flashInterval=null,etaMinutes=0,subscription={active:false,plan:'',paused:false},photoReviewData=null,spinDone=false,currentPhotoItem='',activeAllergyFilters=new Set(),deliveryRating=5;
+
+const calMap={'Berry Smoothie':180,'Green Bowl':320,'Healthy Salad':120,'Mango Lassi':210,'Protein Bowl':450,'Caesar Salad':280,'Avocado Toast':260,'Green Detox Juice':90,'Oat Pancakes':310};
+const basePriceMap={'Berry Smoothie':249,'Green Bowl':299,'Healthy Salad':199,'Mango Lassi':179,'Protein Bowl':349,'Caesar Salad':229,'Avocado Toast':219,'Green Detox Juice':159,'Oat Pancakes':189};
+let priceMap={...basePriceMap};
+const itemIds={'Berry Smoothie':'bs','Green Bowl':'gb','Healthy Salad':'hs','Mango Lassi':'ml','Protein Bowl':'pb','Caesar Salad':'cs','Avocado Toast':'at','Green Detox Juice':'gd','Oat Pancakes':'op'};
+const allergyTags={'Berry Smoothie':['gluten-free','vegan','dairy-free'],'Green Bowl':['vegan','gluten-free','keto'],'Healthy Salad':['vegan','gluten-free','keto','nut-free'],'Mango Lassi':['gluten-free','nut-free'],'Protein Bowl':['gluten-free','dairy-free','nut-free'],'Caesar Salad':['nut-free'],'Avocado Toast':['vegan','dairy-free','nut-free'],'Green Detox Juice':['vegan','gluten-free','keto','dairy-free','nut-free'],'Oat Pancakes':['vegan','nut-free','dairy-free']};
+
+// ── LANGUAGE ──
+const langs={en:{heroTitle:'Fresh Healthy Food <span style="color:#22c55e">Delivered</span>',heroSub:'Healthy meals delivered quickly to your doorstep.',menuTitle:'Explore Menu',heroOrder:'Order Now',heroMenu:'Explore Menu',calSubtitle:'Track your calories against your daily goal',goalLabel:'Daily Goal (kcal):'},ta:{heroTitle:'ஆரோக்கியமான உணவு <span style="color:#22c55e">டெலிவரி</span>',heroSub:'உங்கள் வீட்டுக்கே ஆரோக்கியமான உணவு வருகிறது.',menuTitle:'மெனு பார்க்க',heroOrder:'இப்போது ஆர்டர்',heroMenu:'மெனு பார்',calSubtitle:'உங்கள் தினசரி கலோரி இலக்கை கண்காணிக்கவும்',goalLabel:'தினசரி இலக்கு (kcal):'},hi:{heroTitle:'ताजा स्वस्थ भोजन <span style="color:#22c55e">डिलीवरी</span>',heroSub:'स्वस्थ भोजन सीधे आपके दरवाजे तक।',menuTitle:'मेनू देखें',heroOrder:'अभी ऑर्डर करें',heroMenu:'मेनू देखें',calSubtitle:'अपनी दैनिक कैलोरी लक्ष्य को ट्रैक करें',goalLabel:'दैनिक लक्ष्य (kcal):'}};
+const langKeys=['en','ta','hi'],langLabels={en:'EN',ta:'தமிழ்',hi:'हिंदी'};
+function cycleLang(){const i=(langKeys.indexOf(currentLang)+1)%3;currentLang=langKeys[i];applyLang();}
+function applyLang(){const L=langs[currentLang];document.getElementById('langLabel').innerText=langLabels[currentLang];document.getElementById('heroTitle').innerHTML=L.heroTitle;document.getElementById('heroSub').innerText=L.heroSub;document.getElementById('menuTitle').innerText=L.menuTitle;document.getElementById('heroOrderBtn').innerText=L.heroOrder;document.getElementById('heroMenuBtn').innerText=L.heroMenu;document.getElementById('calSubtitle').innerText=L.calSubtitle;document.getElementById('goalLabel').innerText=L.goalLabel;}
+
+// ── INIT ──
+window.addEventListener('load',()=>{
+  if(localStorage.getItem('hb_mode')==='dark'){document.body.classList.add('dark');document.getElementById('modeIcon').className='fa-solid fa-sun';}
+  else if(window.matchMedia&&window.matchMedia('(prefers-color-scheme: dark)').matches&&!localStorage.getItem('hb_mode')){document.body.classList.add('dark');document.getElementById('modeIcon').className='fa-solid fa-sun';}
+  monthlyReset();
+  todayCalConsumed=Number(localStorage.getItem('hb_todayCal'))||0;
+  calGoal=Number(localStorage.getItem('hb_calGoal'))||2000;
+  document.getElementById('calGoalInput').value=calGoal;
+  updateCalTracker();
+
+  setTimeout(()=>{
+    const splash=document.getElementById('splashScreen');
+    splash.style.opacity='0';
+    setTimeout(()=>{
+      splash.style.display='none';
+      const loader=document.getElementById('loader');
+      loader.style.display='flex';
+      setTimeout(()=>fadeOut(loader,()=>{
+        if(localStorage.getItem('hb_login')==='true'){
+          document.getElementById('mainContent').style.display='block';
+          loadProfile();checkBirthday();checkSmartReorder();
+        } else showLoginPage();
+      }),1200);
+    },600);
+  },2500);
+
+  window.addEventListener('scroll',()=>{const btn=document.getElementById('topBtn');if(btn)btn.style.display=window.scrollY>300?'flex':'none';});
+
+  const name=localStorage.getItem('hb_name')||'USER';
+  document.getElementById('referCode').innerText='HB'+name.substring(0,3).toUpperCase()+(Math.floor(Math.random()*900)+100);
+  updateOwner();renderWishlist();renderStockManager();renderLeaderboard();renderStockBadges();checkFlashSaleRestore();renderSavedAddresses();renderStreakBox();renderWeeklyReport();checkDynamicPricing();
+});
+
+function fadeOut(el,cb){el.style.transition='opacity 0.4s';el.style.opacity='0';setTimeout(()=>{el.style.display='none';el.style.opacity='1';el.style.transition='';if(cb)cb();},420);}
+function fadeIn(el,dt='flex'){el.style.opacity='0';el.style.display=dt;el.style.transition='opacity 0.45s';setTimeout(()=>{el.style.opacity='1';setTimeout(()=>{el.style.transition='';},460);},20);}
+
+// ── OTP LOGIN ──
+function sendOTP(){
+  const name=document.getElementById('loginName').value.trim();
+  const phone=document.getElementById('loginPhone').value.trim();
+  const email=document.getElementById('loginEmail').value.trim();
+  const bday=document.getElementById('loginBirthday').value;
+  if(!name||!phone||!email){showToast('⚠ Please fill all fields!');return;}
+  if(bday)localStorage.setItem('hb_birthday',bday);
+  simOTP=String(Math.floor(1000+Math.random()*9000));
+  document.getElementById('loginStep1').style.display='none';
+  document.getElementById('loginStep2').style.display='block';
+  document.getElementById('otpHint').innerText='Demo OTP: '+simOTP+' (real SMS would be sent)';
+  document.querySelectorAll('.otp-box').forEach(b=>b.value='');
+  document.querySelectorAll('.otp-box')[0].focus();
+  showToast('📱 OTP sent to '+phone);
+}
+function otpNav(el,idx){if(el.value.length===1&&idx<3)document.querySelectorAll('.otp-box')[idx+1].focus();}
+function verifyOTP(){
+  const entered=Array.from(document.querySelectorAll('.otp-box')).map(b=>b.value).join('');
+  if(entered===simOTP){
+    const name=document.getElementById('loginName').value.trim();
+    const phone=document.getElementById('loginPhone').value.trim();
+    const email=document.getElementById('loginEmail').value.trim();
+    localStorage.setItem('hb_login','true');localStorage.setItem('hb_name',name);localStorage.setItem('hb_phone',phone);localStorage.setItem('hb_email',email);
+    fadeOut(document.getElementById('loginPage'),()=>{
+      const loader=document.getElementById('loader');loader.style.display='flex';loader.style.opacity='1';
+      setTimeout(()=>fadeOut(loader,()=>{document.getElementById('mainContent').style.display='block';loadProfile();checkBirthday();checkSmartReorder();showToast('👋 Welcome, '+name+'!');}),1000);
+    });
+  } else showToast('❌ Wrong OTP! Try again.');
+}
+function showLoginPage(){fadeIn(document.getElementById('loginPage'),'flex');}
+function doLogout(){['hb_login','hb_name','hb_phone','hb_email'].forEach(k=>localStorage.removeItem(k));document.getElementById('profilePopup').style.display='none';document.getElementById('profileBtn').style.display='none';document.getElementById('mainContent').style.display='none';showLoginPage();}
+
+// ── BIRTHDAY CHECK ──
+function checkBirthday(){
+  const bday=localStorage.getItem('hb_birthday');
+  if(!bday)return;
+  const today=new Date(),bdDate=new Date(bday);
+  if(today.getMonth()===bdDate.getMonth()&&today.getDate()===bdDate.getDate()){
+    document.getElementById('birthdayBanner').style.display='block';
+  }
+}
+function applyBirthdayCoupon(){appliedDiscount=Math.max(appliedDiscount,20);document.getElementById('couponInput').value='BDAY20';showToast('🎂 Birthday 20% OFF applied!');document.getElementById('birthdayBanner').style.display='none';updateCart();}
+
+// ── PROFILE ──
+function loadProfile(){
+  const name=localStorage.getItem('hb_name')||'Customer';
+  const phone=localStorage.getItem('hb_phone')||'-';
+  const email=localStorage.getItem('hb_email')||'-';
+  const bday=localStorage.getItem('hb_birthday')||'-';
+  document.getElementById('ppName').innerText=name;document.getElementById('ppPhone').innerText=phone;document.getElementById('ppEmail').innerText=email;
+  document.getElementById('ppBirthday').innerText=bday;
+  document.getElementById('ppPoints').innerText=loyaltyPoints+' pts';
+  document.getElementById('ppStreak').innerText=orderStreak+' days';
+  const vipEl=document.getElementById('ppVip');
+  if(loyaltyPoints>=500)vipEl.innerText='⭐ Gold VIP';else if(loyaltyPoints>=200)vipEl.innerText='🥈 Silver Member';else vipEl.innerText='Regular Member';
+  document.getElementById('profileBtn').style.display='flex';
+  const cn=document.getElementById('custName');if(cn&&!cn.value)cn.value=name;
+  document.getElementById('referCode').innerText='HB'+name.substring(0,3).toUpperCase()+(Math.floor(Math.random()*900)+100);
+  document.getElementById('loyaltyDisplay').innerText=loyaltyPoints+' pts';
+  restoreWishlistIcons();
+}
+function toggleProfile(){const p=document.getElementById('profilePopup');p.style.display=p.style.display==='block'?'none':'block';}
+document.addEventListener('click',e=>{const p=document.getElementById('profilePopup'),pb=document.getElementById('profileBtn');if(p&&pb&&!p.contains(e.target)&&!pb.contains(e.target))p.style.display='none';});
+
+// ── DARK MODE ──
+function toggleMode(){document.body.classList.toggle('dark');const icon=document.getElementById('modeIcon');if(document.body.classList.contains('dark')){localStorage.setItem('hb_mode','dark');icon.className='fa-solid fa-sun';}else{localStorage.setItem('hb_mode','light');icon.className='fa-solid fa-moon';}}
+
+// ── TOAST ──
+function showToast(msg){const t=document.getElementById('toast');t.innerText=msg;t.classList.add('show');setTimeout(()=>t.classList.remove('show'),2800);}
+
+// ── PUSH ──
+function enablePush(){if('Notification' in window){Notification.requestPermission().then(p=>{if(p==='granted'){new Notification('🌿 HealthyBites',{body:'Notifications enabled!'});document.getElementById('pushBar').style.display='none';showToast('🔔 Notifications enabled!');}});}else showToast('⚠ Browser doesn\'t support notifications');}
+
+// ── STREAK ──
+function updateStreak(){
+  const today=new Date().toLocaleDateString();
+  if(lastOrderDate===today)return;
+  const yesterday=new Date();yesterday.setDate(yesterday.getDate()-1);
+  if(lastOrderDate===yesterday.toLocaleDateString()){orderStreak++;}
+  else if(lastOrderDate!==today){orderStreak=1;}
+  lastOrderDate=today;
+  localStorage.setItem('hb_streak',orderStreak);
+  localStorage.setItem('hb_lastOrderDate',today);
+  if(orderStreak>=30){loyaltyPoints+=500;localStorage.setItem('hb_points',loyaltyPoints);showToast('🏅 30-Day Health Streak! +500 bonus points!');}
+  renderStreakBox();
+}
+function renderStreakBox(){
+  document.getElementById('streakNum').innerText=orderStreak;
+  const emojis=['💪','🔥','⚡','🌟','🏅'];
+  document.getElementById('streakEmoji').innerText=orderStreak>=30?'🏅':emojis[Math.floor(orderStreak/7)%emojis.length];
+  document.getElementById('streakLabel').innerText=orderStreak>=30?'🏅 Streak Champion!':'days';
+}
+
+// ── SMART REORDER ──
+function checkSmartReorder(){
+  const last=JSON.parse(localStorage.getItem('hb_lastOrder'))||[];
+  if(!last.length)return;
+  const box=document.getElementById('smartReorderBox');
+  const txt=document.getElementById('smartReorderText');
+  box.style.display='block';
+  txt.innerText='Last time you ordered: '+last.map(i=>i.name).join(', ')+'. Want to reorder the same?';
+}
+function doSmartReorder(){
+  const last=JSON.parse(localStorage.getItem('hb_lastOrder'))||[];
+  if(!last.length)return;
+  last.forEach(item=>cart.push({name:item.name,price:item.price,spice:item.spice||'Medium',cal:item.cal||0}));
+  updateCart();document.getElementById('smartReorderBox').style.display='none';location.href='#order';showToast('🔁 Smart reorder added!');}
+
+// ── ALLERGY FILTER ──
+function toggleAllergyFilter(btn,filter){
+  if(activeAllergyFilters.has(filter)){activeAllergyFilters.delete(filter);btn.classList.remove('active');}
+  else{activeAllergyFilters.add(filter);btn.classList.add('active');}
+  applyAllergyFilter();
+}
+function applyAllergyFilter(){
+  if(activeAllergyFilters.size===0){document.querySelectorAll('#menuCards .card').forEach(c=>c.style.display='block');document.getElementById('allergyStatus').innerText='No filters applied — showing all items.';return;}
+  let count=0;
+  document.querySelectorAll('#menuCards .card').forEach(card=>{
+    const name=card.dataset.name;const tags=(allergyTags[name]||[]);
+    const matches=Array.from(activeAllergyFilters).every(f=>tags.includes(f));
+    card.style.display=matches?'block':'none';if(matches)count++;
+  });
+  document.getElementById('allergyStatus').innerText='Showing '+count+' items matching: '+Array.from(activeAllergyFilters).join(', ');
+}
+
+// ── SAVED ADDRESSES ──
+function openAddressModal(){document.getElementById('addressModal').style.display='flex';}
+function saveAddress(){
+  const type=document.getElementById('addrType').value;const addr=document.getElementById('addrInput').value.trim();
+  if(!addr){showToast('⚠ Enter address!');return;}
+  const icons={home:'🏠',office:'🏢',other:'📍'};
+  savedAddresses.push({type,addr,icon:icons[type]||'📍'});
+  localStorage.setItem('hb_addresses',JSON.stringify(savedAddresses));
+  document.getElementById('addressModal').style.display='none';renderSavedAddresses();showToast('✅ Address saved!');
+}
+function renderSavedAddresses(){
+  const list=document.getElementById('savedAddressList');if(!list)return;
+  if(!savedAddresses.length){list.innerHTML='';return;}
+  list.innerHTML='';
+  savedAddresses.forEach((a,i)=>{
+    list.innerHTML+=`<div class="addr-card" onclick="selectAddress(${i})"><span style="font-size:20px;">${a.icon}</span><div><b>${a.type.charAt(0).toUpperCase()+a.type.slice(1)}</b><br><span style="font-size:13px;color:#6b7280;">${a.addr}</span></div></div>`;
+  });
+}
+function selectAddress(i){
+  document.querySelectorAll('.addr-card').forEach(c=>c.classList.remove('selected'));document.querySelectorAll('.addr-card')[i].classList.add('selected');
+  document.getElementById('custAddr').value=savedAddresses[i].addr;showToast('✅ Address selected!');
+}
+
+// ── SEARCH & FILTER ──
+function searchMenu(){const q=document.getElementById('searchInput').value.toLowerCase();document.querySelectorAll('#menuCards .card').forEach(c=>{c.style.display=c.querySelector('h3').innerText.toLowerCase().includes(q)?'block':'none';});}
+function filterMenu(cat,btn){document.querySelectorAll('.filter-tab').forEach(b=>b.classList.remove('active'));btn.classList.add('active');document.querySelectorAll('#menuCards .card').forEach(card=>{card.style.display=(cat==='all'||card.dataset.cat===cat)?'block':'none';});}
+
+// ── SPICE & QTY ──
+function setSpice(btn,id,level){spiceChoices[id]=level;btn.closest('.spice-row').querySelectorAll('.spice-btn').forEach(b=>b.classList.remove('active'));btn.classList.add('active');}
+function changeQty(id,delta){qtyChoices[id]=Math.max(1,(qtyChoices[id]||1)+delta);document.getElementById('qty-'+id).innerText=qtyChoices[id];}
+
+// ── DYNAMIC PRICING ──
+function checkDynamicPricing(){
+  const hour=new Date().getHours();
+  if((hour>=12&&hour<14)||(hour>=19&&hour<21)){applyPricingMode('peak',false);}
+}
+function applyDynamicPricing(){const mode=document.getElementById('pricingMode').value;applyPricingMode(mode,true);}
+function applyPricingMode(mode,notify){
+  pricingMode=mode;
+  const allIds=['bs','gb','hs','ml','pb','cs','at','gd','op'];
+  const itemNames=Object.entries(itemIds);
+  itemNames.forEach(([name,id])=>{
+    const base=basePriceMap[name];
+    let final=base;let label='';let cls='';
+    if(mode==='peak'){final=Math.round(base*1.2);label='Peak +20%';cls='peak-badge';}
+    else if(mode==='offpeak'){final=Math.round(base*0.9);label='Off-Peak -10%';cls='';}
+    priceMap[name]=final;
+    const el=document.getElementById('dprice-'+id);
+    if(el){el.innerText=label;el.className='dynamic-badge'+(cls?' '+cls:'');}
+  });
+  const statusMsg=mode==='peak'?'🔴 Peak pricing active (+20%)':mode==='offpeak'?'🟢 Off-peak discount active (-10%)':'✅ Normal pricing applied';
+  const statusEl=document.getElementById('pricingStatus');if(statusEl)statusEl.innerText=statusMsg;
+  if(notify)showToast(statusMsg);
+}
+
+// ── STOCK ──
+function renderStockBadges(){
+  Object.keys(stockData).forEach(id=>{
+    const el=document.getElementById('stock-'+id);if(!el)return;
+    const s=stockData[id];
+    if(s<=0){el.innerText='❌ SOLD OUT';const card=el.closest('.card');if(card&&!card.querySelector('.sold-out-badge')){const overlay=document.createElement('div');overlay.className='sold-out-badge';overlay.innerHTML='<span>SOLD OUT</span>';card.appendChild(overlay);}}
+    else if(s<=3){el.innerText='⚠️ Only '+s+' left!';}
+    else el.innerText='';
+  });
+}
+
+// ── CART ──
+function addToCartQty(name,price,id){
+  if((stockData[id]||0)<=0){
+    // Restock waitlist
+    if(!restockWaitlist[name])restockWaitlist[name]=[];
+    const user=localStorage.getItem('hb_name')||'Customer';
+    if(!restockWaitlist[name].includes(user)){restockWaitlist[name].push(user);localStorage.setItem('hb_restock',JSON.stringify(restockWaitlist));}
+    showToast('❌ '+name+' is sold out! You\'re on the waitlist 🔔');return;
+  }
+  const qty=qtyChoices[id]||1;
+  if((stockData[id]||0)<qty){showToast('⚠ Only '+stockData[id]+' available!');return;}
+  const spice=spiceChoices[id]||'Medium';
+  const finalPrice=priceMap[name]||price;
+  for(let i=0;i<qty;i++)cart.push({name,price:Number(finalPrice),spice,cal:calMap[name]||0});
+  stockData[id]=Math.max(0,(stockData[id]||0)-qty);
+  if(stockData[id]===0){// Auto sold-out alert
+    showToast('⚠ '+name+' just sold out! Auto-marking as unavailable.');}
+  localStorage.setItem('hb_stock',JSON.stringify(stockData));
+  updateCart();renderStockBadges();renderStockManager();checkBulkDiscount();
+  showToast('✅ '+qty+'x '+name+' ('+spice+') added!');location.href='#order';
+}
+function addToCart(name,price){
+  const id=itemIds[name]||'';
+  if(id&&(stockData[id]||0)<=0){showToast('❌ '+name+' is sold out!');return;}
+  const finalPrice=priceMap[name]||price;
+  cart.push({name,price:Number(finalPrice),spice:'Medium',cal:calMap[name]||0});
+  if(id)stockData[id]=Math.max(0,(stockData[id]||0)-1);
+  localStorage.setItem('hb_stock',JSON.stringify(stockData));
+  updateCart();renderStockBadges();checkBulkDiscount();showToast('✅ '+name+' added!');
+}
+function removeItem(i){cart.splice(i,1);updateCart();checkBulkDiscount();}
+
+function checkBulkDiscount(){
+  const info=document.getElementById('bulkCartInfo');
+  const comboBox=document.getElementById('bulkDiscountBox');
+  if(cart.length>=5){
+    const sub=cart.reduce((a,b)=>a+b.price,0);
+    const bulkDisc=Math.round(sub*0.12);
+    if(info){info.style.display='block';info.innerText='👨‍👩‍👧‍👦 Family Order! 5+ items = 12% OFF! Saving ₹'+bulkDisc;}
+    if(comboBox){comboBox.style.display='block';comboBox.innerHTML='<span class="bulk-badge">👨‍👩‍👧‍👦 5+ items in cart — extra 12% family discount!</span>';}
+    appliedDiscount=Math.max(appliedDiscount,bulkDisc);
+  } else {
+    if(info)info.style.display='none';
+    if(comboBox)comboBox.style.display='none';
+  }
+}
+
+function updateCart(){
+  const ci=document.getElementById('cartItems'),cc=document.getElementById('cartCount');
+  if(!cart.length){ci.innerHTML='<p style="color:#9ca3af;">No items added yet.</p>';document.getElementById('subtotalPrice').innerText=0;document.getElementById('totalPrice').innerText=0;document.getElementById('totalCal').innerText=0;cc.innerText=0;return;}
+  let sub=0,totalCal=0;ci.innerHTML='';
+  cart.forEach((item,i)=>{sub+=item.price;totalCal+=item.cal||0;ci.innerHTML+=`<div class="cart-item"><div><b>${item.name}</b> <span style="font-size:11px;background:#fef3c7;padding:2px 8px;border-radius:10px;color:#92400e;">${item.spice}</span><br>₹${item.price} | ${item.cal} kcal</div><button class="rm-btn" onclick="removeItem(${i})">Remove</button></div>`;});
+  document.getElementById('subtotalPrice').innerText=sub;document.getElementById('totalCal').innerText=totalCal;cc.innerText=cart.length;
+  // Scheduled delivery
+  const sd=document.getElementById('scheduleDate').value,st=document.getElementById('scheduleTime').value;
+  if(sd&&st)document.getElementById('scheduleStatus').innerText='📅 Delivery scheduled for '+sd+' at '+st;
+  let finalDiscount=appliedDiscount+(redeemUsed?50:0);
+  let total=Math.max(0,sub-finalDiscount);
+  document.getElementById('totalPrice').innerText=total;
+  if(finalDiscount>0){document.getElementById('discountLine').style.display='block';document.getElementById('discountAmt').innerText=finalDiscount;}
+  else document.getElementById('discountLine').style.display='none';
+}
+
+// ── COUPON ──
+function applyCoupon(){const code=document.getElementById('couponInput').value.trim().toUpperCase();if(!COUPONS[code]){showToast('❌ Invalid coupon code!');return;}appliedDiscount=COUPONS[code];appliedCoupon=code;updateCart();showToast('🎟️ Coupon applied! ₹'+appliedDiscount+' off!');}
+
+// ── LOYALTY ──
+function redeemPoints(){if(loyaltyPoints<100){showToast('⚠ Need 100 pts (₹50 off)!');return;}if(redeemUsed){showToast('⚠ Already redeemed!');return;}redeemUsed=true;updateCart();showToast('🌟 100 pts redeemed! ₹50 off!');}
+
+// ── SUBSCRIPTION ──
+function subscribeMeal(plan){subscription={active:true,plan,paused:false,nextDate:getNextDate(plan)};localStorage.setItem('hb_sub',JSON.stringify(subscription));document.getElementById('subStatus').innerText='✅ '+plan.charAt(0).toUpperCase()+plan.slice(1)+' plan active! Next delivery: '+subscription.nextDate;document.getElementById('pauseSubBtn').style.display='inline-block';showToast('📅 '+plan+' meal plan subscribed! 10% off every order!');appliedDiscount=Math.max(appliedDiscount,Math.round(cart.reduce((a,b)=>a+b.price,0)*0.1));updateCart();}
+function pauseSubscription(){subscription.paused=!subscription.paused;localStorage.setItem('hb_sub',JSON.stringify(subscription));document.getElementById('subStatus').innerText=subscription.paused?'⏸ Subscription paused.':'▶ Subscription resumed!';document.getElementById('pauseSubBtn').innerText=subscription.paused?'▶ Resume':'⏸ Pause';showToast(subscription.paused?'⏸ Subscription paused!':'▶ Subscription resumed!');}
+function getNextDate(plan){const d=new Date();d.setDate(d.getDate()+(plan==='weekly'?7:30));return d.toLocaleDateString();}
+
+// ── WISHLIST ──
+function toggleWishlist(el){const btn=el.closest?el.closest('.fav'):el;if(!btn)return;const name=btn.dataset.name,price=Number(btn.dataset.price),img=btn.dataset.img;const idx=wishlist.findIndex(w=>w.name===name);if(idx===-1){wishlist.push({name,price,img});btn.classList.add('on');showToast('❤️ Added to Wishlist!');}else{wishlist.splice(idx,1);btn.classList.remove('on');showToast('💔 Removed from Wishlist!');}localStorage.setItem('hb_wishlist',JSON.stringify(wishlist));renderWishlist();}
+function restoreWishlistIcons(){wishlist.forEach(item=>{const id=itemIds[item.name];if(id){const btn=document.getElementById('fav-'+id);if(btn)btn.classList.add('on');}});}
+function renderWishlist(){const wc=document.getElementById('wishlistCards');if(!wishlist.length){wc.innerHTML='<p style="color:#9ca3af;text-align:center;">No wishlist items yet. Click the heart icon!</p>';return;}wc.innerHTML='';wishlist.forEach(item=>{wc.innerHTML+=`<div class="card"><img src="${item.img}" style="height:180px;" alt="${item.name}"><h3>${item.name}</h3><div class="card-price">₹${item.price}</div><button onclick="addToCart('${item.name}',${item.price})">Add To Cart</button></div>`;});}
+
+// ── LEADERBOARD ──
+function renderLeaderboard(){const lb=document.getElementById('leaderboardList');if(!customers.length){lb.innerHTML='<p style="color:#9ca3af;text-align:center;">No orders yet this month.</p>';return;}const totals={};customers.forEach(c=>{totals[c.name]=(totals[c.name]||0)+c.total;});const sorted=Object.entries(totals).sort((a,b)=>b[1]-a[1]).slice(0,10);const medals=['🥇','🥈','🥉'];lb.innerHTML='';sorted.forEach(([name,total],i)=>{lb.innerHTML+=`<div class="leader-row"><span class="leader-rank">${medals[i]||('#'+(i+1))}</span><div style="flex:1;"><b>${name}</b>${i<3?' <span style="background:#fef3c7;color:#92400e;font-size:11px;padding:2px 8px;border-radius:10px;">VIP</span>':''}<br><span style="font-size:13px;color:#6b7280;">₹${total} spent</span></div></div>`;});}
+
+// ── WEEKLY NUTRITION REPORT ──
+function renderWeeklyReport(){
+  const ws=document.getElementById('weeklyStats');if(!ws)return;
+  const stats=[{label:'Calories',val:weeklyNutrition.cal,unit:'kcal',color:'#16a34a'},{label:'Protein',val:weeklyNutrition.protein,unit:'g',color:'#0ea5e9'},{label:'Carbs',val:weeklyNutrition.carbs,unit:'g',color:'#f59e0b'},{label:'Fat',val:weeklyNutrition.fat,unit:'g',color:'#ef4444'},{label:'Fiber',val:weeklyNutrition.fiber,unit:'g',color:'#7c3aed'},{label:'Orders',val:weeklyNutrition.orders,unit:'',color:'#16a34a'}];
+  ws.innerHTML=stats.map(s=>`<div class="nut-stat"><h3 style="color:${s.color};">${s.val}${s.unit}</h3><p>${s.label}</p></div>`).join('');
+  const ctx=document.getElementById('weeklyChart');if(!ctx)return;
+  if(window._weekChart)window._weekChart.destroy();
+  window._weekChart=new Chart(ctx,{type:'bar',data:{labels:['Calories','Protein','Carbs','Fat','Fiber'],datasets:[{label:'This Week',data:[weeklyNutrition.cal,weeklyNutrition.protein,weeklyNutrition.carbs,weeklyNutrition.fat,weeklyNutrition.fiber],backgroundColor:['#16a34a','#0ea5e9','#f59e0b','#ef4444','#7c3aed'],borderRadius:8}]},options:{responsive:true}});
+  renderReviewAnalytics();
+}
+function renderReviewAnalytics(){
+  const ra=document.getElementById('reviewAnalytics');if(!ra)return;
+  const allRatings=deliveryRatings;
+  const avg=allRatings.length?Math.round(allRatings.reduce((a,b)=>a+b,0)/allRatings.length*10)/10:0;
+  const dist={1:0,2:0,3:0,4:0,5:0};allRatings.forEach(r=>{if(dist[r]!==undefined)dist[r]++;});
+  const ownerAvgEl=document.getElementById('avgRating');if(ownerAvgEl)ownerAvgEl.innerText=avg||'-';
+  ra.innerHTML='<p style="font-weight:700;margin-bottom:10px;">Overall Delivery Rating: <b style="color:#f59e0b;">'+avg+'⭐</b> ('+allRatings.length+' ratings)</p>';
+  [5,4,3,2,1].forEach(star=>{const count=dist[star];const pct=allRatings.length?Math.round(count/allRatings.length*100):0;ra.innerHTML+=`<div class="rating-bar"><span style="font-size:13px;min-width:30px;">${star}⭐</span><div style="flex:1;background:#e5e7eb;border-radius:10px;height:10px;"><div class="rating-bar-fill" style="width:${pct}%;"></div></div><span style="font-size:12px;color:#6b7280;min-width:35px;">${count}</span></div>`;});
+}
+
+// ── POST-DELIVERY RATING ──
+function setDeliveryRating(n){deliveryRating=n;}
+function submitDeliveryRating(){
+  deliveryRatings.push(deliveryRating);localStorage.setItem('hb_deliveryRatings',JSON.stringify(deliveryRatings));
+  document.getElementById('ratingPopup').style.display='none';renderReviewAnalytics();updateOwner();showToast('⭐ Thank you for your rating!');}
+
+// ── LOCATION ──
+function getLocation(){
+  if(!navigator.geolocation){showToast('⚠ Geolocation not supported!');return;}
+  document.getElementById('locText').innerText='📡 Getting location...';
+  navigator.geolocation.getCurrentPosition(pos=>{
+    const lat=pos.coords.latitude,lng=pos.coords.longitude;
+    userLocation={lat,lng};document.getElementById('locText').innerText='✅ Location shared: '+lat.toFixed(4)+', '+lng.toFixed(4);
+    const ml=document.getElementById('locMapLink');ml.style.display='block';ml.innerHTML=`<a href="https://maps.google.com/?q=${lat},${lng}" target="_blank" style="color:#fff;font-size:13px;text-decoration:underline;">🗺️ View on Google Maps</a>`;
+    const mapSec=document.getElementById('liveMapSection');mapSec.style.display='block';document.getElementById('liveMapFrame').src=`https://maps.google.com/maps?q=${lat},${lng}&z=15&output=embed`;
+    showToast('📍 Location captured!');
+  },()=>{document.getElementById('locText').innerText='❌ Location access denied';showToast('❌ Please allow location access');});
+}
+
+// ── PLACE ORDER ──
+function placeOrder(e){
+  e.preventDefault();
+  if(!cart.length){showToast('⚠ Cart is empty!');return;}
+  const name=document.getElementById('custName').value,phone=document.getElementById('custPhone').value,addr=document.getElementById('custAddr').value,notes=document.getElementById('orderNotes').value;
+  const sd=document.getElementById('scheduleDate').value,st=document.getElementById('scheduleTime').value;
+  const sub=cart.reduce((a,b)=>a+b.price,0);let finalDiscount=appliedDiscount+(redeemUsed?50:0);const total=Math.max(0,sub-finalDiscount);
+  const today=new Date().toLocaleDateString(),now=new Date().toLocaleString();
+  const itemsList=cart.map(i=>i.name).join(', ');
+
+  sales.push({total,date:today});localStorage.setItem('hb_sales',JSON.stringify(sales));
+  customers.push({name,total,items:itemsList,date:today});localStorage.setItem('hb_customers',JSON.stringify(customers));
+  if(!dailyProducts[today])dailyProducts[today]={};cart.forEach(item=>{dailyProducts[today][item.name]=(dailyProducts[today][item.name]||0)+1;});localStorage.setItem('hb_dailyProd',JSON.stringify(dailyProducts));
+  orderHistory.unshift({name,items:cart.map(i=>i.name),total,date:today,id:invoiceNo});localStorage.setItem('hb_history',JSON.stringify(orderHistory));
+  localStorage.setItem('hb_lastOrder',JSON.stringify(cart));localStorage.setItem('hb_name',name);
+
+  // Weekly nutrition update
+  const orderCal=cart.reduce((a,b)=>a+(b.cal||0),0);
+  weeklyNutrition.cal+=orderCal;weeklyNutrition.protein+=Math.round(orderCal*0.04);weeklyNutrition.carbs+=Math.round(orderCal*0.12);weeklyNutrition.fat+=Math.round(orderCal*0.03);weeklyNutrition.fiber+=Math.round(orderCal*0.02);weeklyNutrition.orders++;
+  localStorage.setItem('hb_weeklyNutrition',JSON.stringify(weeklyNutrition));
+
+  todayCalConsumed+=orderCal;localStorage.setItem('hb_todayCal',todayCalConsumed);updateCalTracker();updateStreak();
+
+  const earned=Math.floor(total/10);if(redeemUsed)loyaltyPoints=Math.max(0,loyaltyPoints-100);loyaltyPoints+=earned;localStorage.setItem('hb_points',loyaltyPoints);
+  invoiceNo++;localStorage.setItem('hb_invoiceNo',invoiceNo);
+
+  const payInfo=selectedPayment==='cod'?'Cash on Delivery':(selectedPayApp||'Online Payment');
+  const locationStr=userLocation?'https://maps.google.com/?q='+userLocation.lat+','+userLocation.lng:'Not shared';
+  const scheduleStr=(sd&&st)?sd+' at '+st:'ASAP';
+
+  // Gmail
+  const gmailSubject=encodeURIComponent('🛎️ New Order #'+(invoiceNo-1)+' from '+name+' - HealthyBites');
+  const gmailBody=encodeURIComponent('🛎️ NEW HEALTHYBITES ORDER!\n\nInvoice #: '+(invoiceNo-1)+'\nCustomer: '+name+'\nPhone: '+phone+'\nAddress: '+addr+'\nItems: '+itemsList+'\nTotal: ₹'+total+'\nPayment: '+payInfo+'\nDelivery: '+scheduleStr+'\nLocation: '+locationStr+'\nNotes: '+(notes||'None')+'\nDate/Time: '+now);
+  const _gLink=document.createElement('a');_gLink.href='https://mail.google.com/mail/?view=cm&to='+OWNER_EMAIL+'&su='+gmailSubject+'&body='+gmailBody;_gLink.target='_blank';_gLink.rel='noopener noreferrer';document.body.appendChild(_gLink);_gLink.click();setTimeout(()=>{if(_gLink.parentNode)document.body.removeChild(_gLink);},200);
+
+  // WhatsApp
+  const waMsg=encodeURIComponent('🛎️ *NEW ORDER #'+(invoiceNo-1)+'*\nCustomer: '+name+'\nPhone: '+phone+'\nItems: '+itemsList+'\nTotal: ₹'+total+'\nPayment: '+payInfo+'\nDelivery: '+scheduleStr+'\nAddress: '+addr);
+  const waLink=document.createElement('a');waLink.href='https://wa.me/'+WHATSAPP_OWNER+'?text='+waMsg;waLink.target='_blank';waLink.rel='noopener noreferrer';document.body.appendChild(waLink);waLink.click();setTimeout(()=>{if(waLink.parentNode)document.body.removeChild(waLink);},300);
+
+  if(Notification.permission==='granted'){new Notification('🎉 Order Placed!',{body:'Your order of ₹'+total+' is confirmed! +'+earned+' loyalty points!'});}
+
+  showToast('🎉 Order Placed! +'+earned+' loyalty pts!');
+  cart=[];appliedDiscount=0;appliedCoupon='';redeemUsed=false;userLocation=null;
+  document.getElementById('locText').innerText='Location not shared yet';document.getElementById('locMapLink').style.display='none';document.getElementById('liveMapSection').style.display='none';
+  updateCart();updateOwner();loadProfile();renderLeaderboard();renderWeeklyReport();
+  e.target.reset();document.getElementById('custName').value=localStorage.getItem('hb_name')||'';document.getElementById('discountLine').style.display='none';
+  startTracking();
+
+  // Show spin wheel
+  spinDone=false;document.getElementById('spinSection').style.display='block';document.getElementById('spinResult').innerText='';document.getElementById('spinBtn').disabled=false;drawWheel();
+
+  // Scratch card every 5th order
+  if(invoiceNo%5===1){showScratchCard();}
+
+  // Post-delivery rating popup after delivery
+  setTimeout(()=>{document.getElementById('ratingPopup').style.display='block';},20000);
+
+  document.getElementById('spinSection').scrollIntoView({behavior:'smooth'});
+}
+
+// ── TRACKING ──
+function startTracking(){
+  const etaEl=document.getElementById('etaBadge');if(etaMinutes>0){etaEl.style.display='inline-block';etaEl.innerText='⏱ Estimated: '+etaMinutes+' mins';}
+  document.getElementById('trackingSection').style.display='block';
+  [1,2,3,4].forEach(s=>{document.getElementById('ts'+s).classList.remove('done','active');if(s>1)document.getElementById('tl'+(s-1)).classList.remove('done');});
+  document.getElementById('ts1').classList.add('done');let step=2;
+  const interval=setInterval(()=>{if(step>4){clearInterval(interval);showToast('✅ Order Delivered! Please rate your meal ⭐');return;}document.getElementById('ts'+(step-1)).classList.remove('active');document.getElementById('ts'+(step-1)).classList.add('done');if(step>1)document.getElementById('tl'+(step-1)).classList.add('done');document.getElementById('ts'+step).classList.add('active');step++;},4000);
+}
+
+// ── SPIN WHEEL ──
+const wheelSegments=[{label:'₹10 OFF',color:'#16a34a'},{label:'FREE DRINK',color:'#0ea5e9'},{label:'₹50 OFF',color:'#ef4444'},{label:'5% OFF',color:'#f59e0b'},{label:'LUCKY!',color:'#7c3aed'},{label:'TRY AGAIN',color:'#6b7280'},{label:'₹20 OFF',color:'#22c55e'},{label:'EXTRA PT',color:'#ec4899'}];
+let wheelAngle=0,spinning=false;
+function drawWheel(angle=0){const canvas=document.getElementById('wheelCanvas');if(!canvas)return;const ctx=canvas.getContext('2d'),cx=140,cy=140,r=130,seg=wheelSegments.length;ctx.clearRect(0,0,280,280);wheelSegments.forEach((s,i)=>{const start=(i/seg)*2*Math.PI+angle,end=((i+1)/seg)*2*Math.PI+angle;ctx.beginPath();ctx.moveTo(cx,cy);ctx.arc(cx,cy,r,start,end);ctx.closePath();ctx.fillStyle=s.color;ctx.fill();ctx.strokeStyle='#fff';ctx.lineWidth=2;ctx.stroke();ctx.save();ctx.translate(cx,cy);ctx.rotate(start+(Math.PI/seg));ctx.textAlign='right';ctx.fillStyle='#fff';ctx.font='bold 13px Outfit,sans-serif';ctx.fillText(s.label,r-8,4);ctx.restore();});ctx.beginPath();ctx.moveTo(cx+r+10,cy);ctx.lineTo(cx+r-10,cy-10);ctx.lineTo(cx+r-10,cy+10);ctx.closePath();ctx.fillStyle='#ef4444';ctx.fill();}
+function spinWheel(){if(spinning||spinDone)return;spinning=true;document.getElementById('spinBtn').disabled=true;const extra=Math.random()*2*Math.PI+6*Math.PI,duration=3000,start=performance.now(),startAngle=wheelAngle;function animate(now){const elapsed=Math.min(now-start,duration),t=elapsed/duration,ease=1-Math.pow(1-t,4);wheelAngle=startAngle+extra*ease;drawWheel(wheelAngle);if(elapsed<duration){requestAnimationFrame(animate);}else{spinning=false;spinDone=true;const seg=wheelSegments.length,norm=(((-wheelAngle)%(2*Math.PI))+2*Math.PI)%(2*Math.PI),idx=Math.floor(norm/(2*Math.PI/seg))%seg,prize=wheelSegments[idx];document.getElementById('spinResult').innerText='🎉 You won: '+prize.label+'!';showToast('🎡 '+prize.label+' coupon added!');if(prize.label.includes('₹')){const amt=parseInt(prize.label);if(!isNaN(amt))appliedDiscount+=amt;}}}requestAnimationFrame(animate);}
+
+// ── SCRATCH CARD ──
+const scratchPrizes=['₹20 OFF','₹50 OFF','₹100 OFF','FREE DRINK','10% OFF','₹30 OFF'];
+function showScratchCard(){
+  const sec=document.getElementById('scratchSection');sec.style.display='block';
+  const prize=scratchPrizes[Math.floor(Math.random()*scratchPrizes.length)];
+  document.getElementById('scratchPrize').innerText='🎁 '+prize;
+  initScratchCard();sec.scrollIntoView({behavior:'smooth'});
+}
+function initScratchCard(){
+  const canvas=document.getElementById('scratchCanvas');if(!canvas)return;
+  const ctx=canvas.getContext('2d');ctx.fillStyle='#6b7280';ctx.fillRect(0,0,220,120);ctx.fillStyle='#fff';ctx.font='bold 18px Outfit,sans-serif';ctx.textAlign='center';ctx.fillText('Scratch Here! 🎰',110,55);ctx.font='13px Outfit,sans-serif';ctx.fillText('Draw to reveal prize',110,80);
+  let drawing=false;
+  canvas.onmousedown=()=>drawing=true;canvas.onmouseup=()=>drawing=false;canvas.onmouseleave=()=>drawing=false;
+  canvas.onmousemove=e=>{if(!drawing)return;const r=canvas.getBoundingClientRect();const x=e.clientX-r.left,y=e.clientY-r.top;ctx.globalCompositeOperation='destination-out';ctx.beginPath();ctx.arc(x,y,20,0,Math.PI*2);ctx.fill();};
+  canvas.ontouchstart=e=>{drawing=true;e.preventDefault();};canvas.ontouchend=()=>drawing=false;
+  canvas.ontouchmove=e=>{if(!drawing)return;e.preventDefault();const r=canvas.getBoundingClientRect();const x=e.touches[0].clientX-r.left,y=e.touches[0].clientY-r.top;ctx.globalCompositeOperation='destination-out';ctx.beginPath();ctx.arc(x,y,20,0,Math.PI*2);ctx.fill();};
+}
+
+// ── DIET PLANNER ──
+const dietPlans={
+  'Lose Weight-Balanced':[{day:'Monday',meals:'Breakfast: Green Detox Juice + Healthy Salad\nLunch: Green Bowl\nDinner: Caesar Salad'},{day:'Tuesday',meals:'Breakfast: Berry Smoothie\nLunch: Avocado Toast + Green Detox\nDinner: Healthy Salad'}],
+  'Gain Muscle-High Protein':[{day:'Monday',meals:'Breakfast: Oat Pancakes + Berry Smoothie\nLunch: Protein Bowl + Mango Lassi\nDinner: Protein Bowl + Caesar Salad'},{day:'Tuesday',meals:'Breakfast: Avocado Toast + Protein Bowl\nLunch: Protein Bowl + Green Bowl\nDinner: Oat Pancakes + Berry Smoothie'}],
+  'Maintain Weight-Vegan':[{day:'Monday',meals:'Breakfast: Green Detox Juice + Oat Pancakes\nLunch: Green Bowl + Avocado Toast\nDinner: Healthy Salad + Berry Smoothie'},{day:'Tuesday',meals:'Breakfast: Mango Lassi + Avocado Toast\nLunch: Green Bowl + Green Detox\nDinner: Oat Pancakes + Healthy Salad'}],
+};
+function generateDietPlan(){
+  const goal=document.getElementById('weightGoal').value;const diet=document.getElementById('dietType').value;
+  const key=goal+'-'+diet;const plan=dietPlans[key]||dietPlans['Lose Weight-Balanced'];
+  const res=document.getElementById('dietPlanResult');res.style.display='block';
+  res.innerHTML='<h3 style="color:#16a34a;margin-bottom:14px;">🗓️ Your '+goal+' ('+diet+') Plan</h3>'+
+    plan.map(d=>`<div class="diet-plan-card"><div class="diet-day">${d.day}</div><div class="diet-meals">${d.meals.replace(/\n/g,'<br>')}</div></div>`).join('')+
+    ['Wednesday','Thursday','Friday'].map((day,i)=>`<div class="diet-plan-card"><div class="diet-day">${day}</div><div class="diet-meals">Breakfast: ${['Berry Smoothie','Oat Pancakes','Green Detox Juice'][i]}<br>Lunch: ${['Green Bowl','Protein Bowl','Caesar Salad'][i]}<br>Dinner: ${['Healthy Salad','Avocado Toast','Mango Lassi'][i]}</div></div>`).join('');
+  showToast('🥗 Meal plan generated!');
+}
+
+// ── HISTORY ──
+function showHistory(){const hl=document.getElementById('historyList');if(!orderHistory.length){hl.innerHTML='<p style="color:#9ca3af;">No orders yet.</p>';}else{hl.innerHTML='';orderHistory.forEach(o=>{hl.innerHTML+=`<div class="history-item"><b style="color:#16a34a;">#${o.id} — ${o.name}</b><br>Items: ${o.items.join(', ')}<br>Total: ₹${o.total}<small style="color:gray;"> | ${o.date}</small><button onclick="reorderHistoryOrder(${JSON.stringify(o.items).replace(/"/g,'&quot;')})" style="background:#16a34a;color:#fff;border:none;padding:6px 12px;border-radius:8px;cursor:pointer;font-size:12px;margin-top:6px;display:block;">🔁 Reorder</button></div>`;});}document.getElementById('historyModal').style.display='flex';}
+function reorderLast(){const last=JSON.parse(localStorage.getItem('hb_lastOrder'))||[];if(!last.length){showToast('⚠ No previous order!');return;}last.forEach(item=>cart.push({name:item.name,price:item.price,spice:item.spice||'Medium',cal:item.cal||0}));updateCart();document.getElementById('historyModal').style.display='none';location.href='#order';showToast('🔁 Last order added to cart!');}
+function reorderHistoryOrder(items){items.forEach(name=>{const p=priceMap[name]||199;addToCart(name,p);});document.getElementById('historyModal').style.display='none';location.href='#order';}
+
+// ── DOWNLOAD BILL ──
+function downloadBill(){
+  const savedCart=JSON.parse(localStorage.getItem('hb_lastOrder'))||[];const savedName=localStorage.getItem('hb_name')||'Customer';
+  if(!savedCart.length){showToast('⚠ Place an order first!');return;}
+  const {jsPDF}=window.jspdf;const doc=new jsPDF();let total=0;const now=new Date();
+  doc.setFillColor(22,163,74);doc.rect(0,0,210,35,'F');doc.setTextColor(255,255,255);doc.setFontSize(24);doc.text('HealthyBites',105,18,{align:'center'});doc.setFontSize(11);doc.text('Fresh Healthy Food Delivered',105,27,{align:'center'});
+  doc.setTextColor(0,0,0);doc.setDrawColor(22,163,74);doc.roundedRect(15,42,180,52,3,3);doc.setFontSize(12);doc.text('Invoice : #'+invoiceNo,25,54);doc.text('Name    : '+savedName,25,64);doc.text('Date    : '+now.toLocaleDateString(),25,74);doc.text('Time    : '+now.toLocaleTimeString(),25,84);
+  doc.setFillColor(220,252,231);doc.rect(15,103,180,12,'F');doc.setFontSize(13);doc.text('Item',28,111);doc.text('Price',148,111);
+  let y=128;savedCart.forEach((item,i)=>{doc.roundedRect(15,y-7,180,12,2,2);doc.setFontSize(11);doc.text((i+1)+'. '+item.name,24,y);doc.text('Rs.'+item.price,148,y);total+=item.price;y+=16;});
+  doc.setFillColor(22,163,74);doc.rect(15,y,180,14,'F');doc.setTextColor(255,255,255);doc.setFontSize(15);doc.text('Total : Rs. '+total,24,y+9);y+=24;
+  doc.setFillColor(240,253,244);doc.setDrawColor(22,163,74);doc.roundedRect(20,y,170,42,4,4,'FD');doc.setFontSize(16);doc.setTextColor(22,163,74);doc.text('HealthyBites',105,y+10,{align:'center'});doc.setFontSize(11);doc.setTextColor(60,60,60);doc.text('Fresh Food . Healthy Life . Happy You',105,y+20,{align:'center'});doc.setFontSize(12);doc.setTextColor(22,163,74);doc.text('Thank You — Visit Again!',105,y+32,{align:'center'});
+  doc.save('HealthyBites_Bill.pdf');
+}
+
+// ── REVIEWS ──
+function showReviews(item){currentReviewItem=item;document.getElementById('reviewTitle').innerText='💬 '+item+' Reviews';const rl=document.getElementById('reviewsList');const itemReviews=reviews[item]||[];if(!itemReviews.length){rl.innerHTML='<p style="color:#9ca3af;">No reviews yet. Be the first!</p>';}else{rl.innerHTML='';itemReviews.forEach(r=>{rl.innerHTML+=`<div class="review-box"><b style="color:#16a34a;">${r.user}</b> <span style="color:#f59e0b;">${'★'.repeat(r.stars)}${'☆'.repeat(5-r.stars)}</span><p style="margin-top:6px;font-size:14px;">${r.text}</p><small style="color:gray;">${r.date}</small></div>`;});}pickedStar=5;updateStars(5);document.getElementById('reviewText').value='';document.getElementById('reviewModal').style.display='flex';}
+function pickStar(n){pickedStar=n;updateStars(n);}
+function updateStars(n){document.querySelectorAll('#starPicker span').forEach((s,i)=>{s.style.color=i<n?'#f59e0b':'#d1d5db';});}
+function submitReview(){const text=document.getElementById('reviewText').value.trim();if(!text){showToast('⚠ Please write a review!');return;}const user=localStorage.getItem('hb_name')||'Customer';if(!reviews[currentReviewItem])reviews[currentReviewItem]=[];reviews[currentReviewItem].push({user,stars:pickedStar,text,date:new Date().toLocaleDateString()});localStorage.setItem('hb_reviews',JSON.stringify(reviews));showToast('✅ Review submitted!');showReviews(currentReviewItem);}
+
+// ── PHOTO REVIEWS ──
+function showPhotoReviews(item){currentPhotoItem=item;document.getElementById('photoReviewTitle').innerText='📸 '+item+' Photos';const list=document.getElementById('photoReviewsList');const items=photoReviews[item]||[];if(!items.length){list.innerHTML='<p style="color:#9ca3af;">No photo reviews yet. Add the first!</p>';}else{list.innerHTML='';items.forEach(r=>{list.innerHTML+=`<div class="photo-review-card"><img src="${r.img}" alt="Review"><p style="font-size:13px;"><b style="color:#16a34a;">${r.user}</b>: ${r.caption}</p><small style="color:gray;">${r.date}</small></div>`;});}document.getElementById('photoReviewModal').style.display='flex';}
+function previewPhotoReview(input){const file=input.files[0];if(!file)return;const reader=new FileReader();reader.onload=e=>{photoReviewData=e.target.result;const preview=document.getElementById('photoReviewPreview');preview.src=e.target.result;preview.style.display='block';};reader.readAsDataURL(file);}
+function submitPhotoReview(){if(!photoReviewData){showToast('⚠ Please upload a photo!');return;}const caption=document.getElementById('photoReviewText').value.trim()||'Looks delicious!';const user=localStorage.getItem('hb_name')||'Customer';if(!photoReviews[currentPhotoItem])photoReviews[currentPhotoItem]=[];photoReviews[currentPhotoItem].push({user,img:photoReviewData,caption,date:new Date().toLocaleDateString()});localStorage.setItem('hb_photoReviews',JSON.stringify(photoReviews));photoReviewData=null;document.getElementById('photoReviewPreview').style.display='none';document.getElementById('photoReviewText').value='';showToast('📸 Photo review submitted!');showPhotoReviews(currentPhotoItem);}
+
+// ── PHOTO NUTRITION SCAN ──
+function scanFoodPhoto(input){
+  const file=input.files[0];if(!file)return;
+  const reader=new FileReader();
+  reader.onload=e=>{
+    document.getElementById('photoPreview').src=e.target.result;document.getElementById('photoScanResult').style.display='block';document.getElementById('photoNutritionInfo').innerHTML='<p style="color:#16a34a;font-weight:600;">🤖 Analyzing food...</p>';
+    setTimeout(()=>{
+      const results=[{name:'Mixed Salad Bowl',cal:185,protein:'8g',carbs:'22g',fat:'7g',fiber:'5g'},{name:'Healthy Meal',cal:320,protein:'18g',carbs:'35g',fat:'12g',fiber:'8g'},{name:'Fruit & Veggie Mix',cal:140,protein:'4g',carbs:'28g',fat:'3g',fiber:'6g'}];
+      const r=results[Math.floor(Math.random()*results.length)];
+      document.getElementById('photoNutritionInfo').innerHTML=`<h3 style="color:#16a34a;margin-bottom:10px;">🍽️ Detected: ${r.name}</h3><div style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px;"><div style="background:#dcfce7;padding:10px;border-radius:10px;text-align:center;"><div style="font-size:18px;font-weight:800;color:#16a34a;">${r.cal}</div><div style="font-size:11px;color:#166534;">kcal</div></div><div style="background:#dbeafe;padding:10px;border-radius:10px;text-align:center;"><div style="font-size:18px;font-weight:800;color:#1d4ed8;">${r.protein}</div><div style="font-size:11px;color:#1e40af;">Protein</div></div><div style="background:#fef3c7;padding:10px;border-radius:10px;text-align:center;"><div style="font-size:18px;font-weight:800;color:#92400e;">${r.carbs}</div><div style="font-size:11px;color:#78350f;">Carbs</div></div><div style="background:#fee2e2;padding:10px;border-radius:10px;text-align:center;"><div style="font-size:18px;font-weight:800;color:#b91c1c;">${r.fat}</div><div style="font-size:11px;color:#7f1d1d;">Fat</div></div><div style="background:#f3f4f6;padding:10px;border-radius:10px;text-align:center;"><div style="font-size:18px;font-weight:800;color:#374151;">${r.fiber}</div><div style="font-size:11px;color:#4b5563;">Fiber</div></div></div><p style="font-size:12px;color:#9ca3af;margin-top:10px;">*AI-estimated. Actual nutrition may vary.</p>`;
+      todayCalConsumed+=r.cal;localStorage.setItem('hb_todayCal',todayCalConsumed);updateCalTracker();
+    },1500);
+  };
+  reader.readAsDataURL(file);
+}
+
+// ── CALORIE TRACKER ──
+function updateCalTracker(){calGoal=Number(document.getElementById('calGoalInput').value)||2000;localStorage.setItem('hb_calGoal',calGoal);const pct=Math.min(100,(todayCalConsumed/calGoal)*100);const fill=document.getElementById('calFill');fill.style.width=pct+'%';fill.className='cal-fill'+(pct>=100?' warning':'');document.getElementById('calConsumedLabel').innerText='Consumed: '+todayCalConsumed+' kcal';document.getElementById('calRemainingLabel').innerText='Remaining: '+Math.max(0,calGoal-todayCalConsumed)+' kcal';document.getElementById('calWarning').style.display=todayCalConsumed>calGoal?'block':'none';document.getElementById('calGood').style.display=(todayCalConsumed>0&&todayCalConsumed<=calGoal)?'block':'none';}
+
+// ── AI RECOMMENDER ──
+const aiRecs={energetic:{emoji:'⚡',title:'Energy Boost Pack',items:['Protein Bowl','Berry Smoothie'],msg:'High protein + antioxidants — perfect energy combo!'},relaxed:{emoji:'😌',title:'Chill Meal',items:['Oat Pancakes','Mango Lassi'],msg:'Light, warm, comfort food — best for a relaxed mood!'},focused:{emoji:'🎯',title:'Brain Food',items:['Avocado Toast','Green Detox Juice'],msg:'Healthy fats + greens — boosts focus!'},hungry:{emoji:'😋',title:'Full Meal Deal',items:['Protein Bowl','Caesar Salad','Berry Smoothie'],msg:'Full stomach guarantee!'},detox:{emoji:'🌿',title:'Detox Special',items:['Green Detox Juice','Healthy Salad','Green Bowl'],msg:'Clean eating — refreshes your body!'}};
+function pickMood(btn,mood){document.querySelectorAll('.mood-btn').forEach(b=>b.classList.remove('active'));btn.classList.add('active');const rec=aiRecs[mood],el=document.getElementById('aiResult');el.style.display='block';el.innerHTML=`<div style="text-align:center;margin-bottom:14px;font-size:36px;">${rec.emoji}</div><h3 style="color:#16a34a;margin-bottom:8px;text-align:center;">${rec.title}</h3><p style="color:#6b7280;text-align:center;margin-bottom:16px;">${rec.msg}</p><div style="display:flex;gap:10px;flex-wrap:wrap;justify-content:center;">${rec.items.map(item=>`<div style="background:#dcfce7;padding:10px 18px;border-radius:12px;font-weight:700;color:#15803d;">${item}</div>`).join('')}</div><button onclick="${rec.items.map(i=>`addToCart('${i}',${priceMap[i]||199})`).join(';')}" class="place-btn" style="margin-top:16px;">🛒 Add All to Cart</button>`;}
+
+// ── COMBO ──
+function pickCombo(btn,type,name,price){const rowId='combo'+type.charAt(0).toUpperCase()+type.slice(1);document.querySelectorAll('#'+rowId+' .combo-item').forEach(b=>b.classList.remove('picked'));btn.classList.add('picked');comboSelections[type]={name,price};updateComboPrice();}
+function updateComboPrice(){const {drink,bowl,snack}=comboSelections;if(!drink||!bowl||!snack)return;const orig=drink.price+bowl.price+snack.price,disc=Math.round(orig*0.85);document.getElementById('comboBox').style.display='block';document.getElementById('comboOriginal').innerText='₹'+orig;document.getElementById('comboTotal').innerText=disc;}
+function addComboToCart(){const {drink,bowl,snack}=comboSelections;if(!drink||!bowl||!snack){showToast('⚠ Select Drink, Bowl & Snack!');return;}const orig=drink.price+bowl.price+snack.price,disc=Math.round(orig*0.85);cart.push({name:'🧩 Combo ('+drink.name+'+'+bowl.name+'+'+snack.name+')',price:disc,spice:'Medium',cal:0});updateCart();showToast('🧩 Combo added! 15% off!');location.href='#order';}
+
+// ── REFER ──
+function copyRefer(){const code=document.getElementById('referCode').innerText;navigator.clipboard.writeText(code).then(()=>showToast('📋 Code copied: '+code)).catch(()=>showToast('Code: '+code));}
+function shareWhatsApp(){const code=document.getElementById('referCode').innerText;const msg=encodeURIComponent('🌿 Try HealthyBites! Use my code *'+code+'* for ₹50 off your first order!');window.open('https://wa.me/?text='+msg,'_blank');}
+function shareGroupOrder(){const name=localStorage.getItem('hb_name')||'Friend';const items=cart.map(i=>i.name).join(', ')||'Nothing yet';const msg=encodeURIComponent('👥 *Group Order - HealthyBites*\nJoin '+name+'\'s group order!\nCurrent items: '+items+'\nReply with your item to join!');window.open('https://wa.me/?text='+msg,'_blank');showToast('🔗 Group cart link shared on WhatsApp!');}
+
+// ── PAYMENT ──
+function selectPay(type){selectedPayment=type;document.getElementById('pay-cod').classList.toggle('selected',type==='cod');document.getElementById('pay-online').classList.toggle('selected',type==='online');document.getElementById('pay-wa').classList.toggle('selected',type==='whatsapp');document.getElementById('onlineOptions').style.display=type==='online'?'block':'none';if(type!=='online')selectedPayApp='';}
+function selectApp(btn,name){selectedPayApp=name;document.querySelectorAll('.pay-app-btn').forEach(b=>b.classList.remove('active'));btn.classList.add('active');const el=document.getElementById('selectedApp');el.style.display='block';el.innerText='✅ '+name+' selected';}
+
+// ── AI CHATBOT ──
+function toggleChatbot(){const cb=document.getElementById('chatbot');cb.style.display=cb.style.display==='flex'?'none':'flex';}
+async function sendChat(){
+  const input=document.getElementById('chatbot-input'),msg=input.value.trim();if(!msg)return;input.value='';
+  appendChat(msg,'user');appendChat('🤔 Thinking...','bot','thinking');
+  try{
+    const res=await fetch('https://api.anthropic.com/v1/messages',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({model:'claude-sonnet-4-20250514',max_tokens:1000,system:'You are a friendly AI food assistant for HealthyBites. Our menu: Berry Smoothie ₹249 (180 kcal, Vegan, Gluten-Free), Green Bowl ₹299 (320 kcal, Vegan, Keto), Healthy Salad ₹199 (120 kcal, Vegan, Nut-Free), Mango Lassi ₹179 (210 kcal, Gluten-Free), Protein Bowl ₹349 (450 kcal, Gluten-Free, High Protein), Caesar Salad ₹229 (280 kcal, Nut-Free), Avocado Toast ₹219 (260 kcal, Vegan, Nut-Free), Green Detox Juice ₹159 (90 kcal, Vegan, Keto), Oat Pancakes ₹189 (310 kcal, Vegan, Nut-Free). Answer questions about ingredients, allergens, nutrition, diet plans, and suggest dishes. Be friendly, concise. Reply in the same language as the user (English, Tamil, or Hindi).',messages:[{role:'user',content:msg}]})});
+    const data=await res.json();const reply=data.content?.map(c=>c.text||'').join('')||'Sorry, I could not answer that right now.';removePending();appendChat(reply,'bot');
+  } catch(err){removePending();appendChat('Sorry, I\'m having trouble connecting. Please try again!','bot');}
+}
+function appendChat(text,type,id=''){const msgs=document.getElementById('chatbot-msgs');const div=document.createElement('div');div.className='chat-msg '+type;if(id)div.id='pending-msg';div.innerText=text;msgs.appendChild(div);msgs.scrollTop=msgs.scrollHeight;}
+function removePending(){const p=document.getElementById('pending-msg');if(p)p.remove();}
+
+// ── OWNER ──
+function openOwnerLogin(){document.getElementById('ownerPwd').value='';document.getElementById('ownerErr').style.display='none';document.getElementById('ownerLoginPopup').style.display='flex';setTimeout(()=>document.getElementById('ownerPwd').focus(),100);}
+function checkOwner(){if(document.getElementById('ownerPwd').value===OWNER_PASS){document.getElementById('ownerLoginPopup').style.display='none';document.getElementById('ownerPanel').style.display='block';document.getElementById('ownerPanel').scrollIntoView({behavior:'smooth'});updateOwner();renderRestockWaitlist();showToast('👑 Dashboard Opened!');}else{document.getElementById('ownerErr').style.display='block';document.getElementById('ownerPwd').value='';}}
+
+function sendDailyEmailReport(){
+  const today=new Date().toLocaleDateString();const daily=sales.filter(s=>s.date===today).reduce((a,b)=>a+b.total,0);const count=customers.filter(c=>c.date===today).length;
+  const subject=encodeURIComponent('📊 HealthyBites Daily Report — '+today);const body=encodeURIComponent('📊 HEALTHYBITES DAILY REPORT\n\nDate: '+today+'\nTotal Revenue: ₹'+daily+'\nTotal Orders: '+count+'\nAvg Order: ₹'+Math.round(daily/(count||1))+'\n\nSent automatically from HealthyBites Dashboard.');
+  window.open('https://mail.google.com/mail/?view=cm&to='+OWNER_EMAIL+'&su='+subject+'&body='+body,'_blank');
+  document.getElementById('emailReportStatus').innerText='✅ Email report opened!';showToast('📧 Daily report sent!');}
+
+function renderRestockWaitlist(){
+  const el=document.getElementById('restockWaitlist');if(!el)return;
+  const keys=Object.keys(restockWaitlist);
+  if(!keys.length){el.innerHTML='<p style="color:#9ca3af;font-size:13px;">No waitlist yet.</p>';return;}
+  el.innerHTML='';
+  keys.forEach(item=>{const users=restockWaitlist[item];el.innerHTML+=`<div style="background:#eff6ff;padding:12px;border-radius:10px;margin-bottom:8px;"><b style="color:#1d4ed8;">${item}</b> — ${users.length} customer(s) waiting: ${users.join(', ')}<button onclick="notifyRestock('${item}')" style="background:#2563eb;color:#fff;border:none;padding:5px 12px;border-radius:8px;cursor:pointer;font-size:12px;margin-left:10px;">📣 Notify All</button></div>`;});
+}
+function notifyRestock(item){showToast('📣 Restock notification sent for '+item+'!');delete restockWaitlist[item];localStorage.setItem('hb_restock',JSON.stringify(restockWaitlist));renderRestockWaitlist();}
+
+function updateOwner(){
+  const today=new Date().toLocaleDateString();
+  const daily=sales.filter(s=>s.date===today).reduce((a,b)=>a+b.total,0);const monthly=sales.reduce((a,b)=>a+b.total,0);
+  document.getElementById('dailySales').innerText=daily;document.getElementById('monthlySales').innerText=monthly;document.getElementById('totalCustomers').innerText=customers.length;
+  let pc={};for(let d in dailyProducts)for(let item in dailyProducts[d])pc[item]=(pc[item]||0)+dailyProducts[d][item];
+  let best='-',mx=0;for(let item in pc)if(pc[item]>mx){mx=pc[item];best=item;}document.getElementById('bestProduct').innerText=best;
+  const avg=deliveryRatings.length?Math.round(deliveryRatings.reduce((a,b)=>a+b,0)/deliveryRatings.length*10)/10:'-';const avgEl=document.getElementById('avgRating');if(avgEl)avgEl.innerText=avg;
+  const ls=document.getElementById('lowStock');if(ls){ls.innerHTML='';for(let id in stockData){if(stockData[id]<=3){const names=Object.entries(itemIds).find(([n,i])=>i===id);const label=names?names[0]:id;ls.innerHTML+=`<div style="background:#fee2e2;padding:13px;border-radius:10px;margin-bottom:10px;color:#991b1b;">⚠ ${label} — Only ${stockData[id]} left${stockData[id]===0?' (SOLD OUT)':''}</div>`;}}}if(ls&&!ls.innerHTML)ls.innerHTML='<p style="color:#16a34a;">✅ All items in stock!</p>';
+  const ctx=document.getElementById('salesChart');if(window._chart)window._chart.destroy();if(Object.keys(pc).length){window._chart=new Chart(ctx,{type:'bar',data:{labels:Object.keys(pc),datasets:[{label:'Sales Count',data:Object.values(pc),backgroundColor:'#16a34a',borderRadius:7}]},options:{responsive:true}});}
+  const pctx=document.getElementById('pieChart');if(window._pieChart)window._pieChart.destroy();if(Object.keys(pc).length){window._pieChart=new Chart(pctx,{type:'pie',data:{labels:Object.keys(pc),datasets:[{data:Object.values(pc),backgroundColor:['#16a34a','#0ea5e9','#ef4444','#f59e0b','#7c3aed','#22c55e','#ec4899','#84cc16','#f97316']}]},options:{responsive:true}});}
+  const cl=document.getElementById('customerList');if(cl){cl.innerHTML='';if(!customers.length){cl.innerHTML='<p style="color:#9ca3af;">No orders yet.</p>';}else{customers.slice().reverse().forEach(c=>{cl.innerHTML+=`<div style="background:#f3f4f6;padding:16px;border-radius:12px;margin-bottom:12px;"><b style="color:#16a34a;">${c.name}</b><br>₹${c.total} | ${c.items}<br><small style="color:gray;">${c.date}</small></div>`;});}}
+}
+
+// ── FLASH SALE ──
+function startFlashSale(){const item=document.getElementById('flashItemInput').value.trim();const pct=Number(document.getElementById('flashPct').value);const mins=Number(document.getElementById('flashMins').value);if(!item||!pct||!mins){showToast('⚠ Fill all flash sale fields!');return;}if(flashInterval)clearInterval(flashInterval);let remaining=mins*60;const banner=document.getElementById('flashBanner');banner.style.display='block';document.getElementById('flashLabel').innerText=item+' Flash Sale!';document.getElementById('flashDiscount').innerText=pct;document.getElementById('flashStatus').innerText='🔥 Flash sale active for '+mins+' minutes!';localStorage.setItem('hb_flash',JSON.stringify({item,pct,end:Date.now()+remaining*1000}));function tick(){remaining--;const m=Math.floor(remaining/60),s=remaining%60;document.getElementById('flashTimer').innerText=(m<10?'0':'')+m+':'+(s<10?'0':'')+s;if(remaining<=0){stopFlashSale();}}tick();flashInterval=setInterval(tick,1000);showToast('🔥 Flash sale started for '+item+'!');}
+function stopFlashSale(){if(flashInterval){clearInterval(flashInterval);flashInterval=null;}document.getElementById('flashBanner').style.display='none';document.getElementById('flashStatus').innerText='Flash sale stopped.';localStorage.removeItem('hb_flash');showToast('Flash sale ended.');}
+function checkFlashSaleRestore(){const fs=JSON.parse(localStorage.getItem('hb_flash'));if(!fs)return;const remaining=Math.floor((fs.end-Date.now())/1000);if(remaining<=0){localStorage.removeItem('hb_flash');return;}document.getElementById('flashItemInput').value=fs.item;document.getElementById('flashPct').value=fs.pct;document.getElementById('flashBanner').style.display='block';document.getElementById('flashLabel').innerText=fs.item+' Flash Sale!';document.getElementById('flashDiscount').innerText=fs.pct;startFlashSale();}
+
+// ── STOCK MANAGER ──
+function renderStockManager(){const sm=document.getElementById('stockManager');if(!sm)return;const items=[['Berry Smoothie','bs'],['Green Bowl','gb'],['Healthy Salad','hs'],['Mango Lassi','ml'],['Protein Bowl','pb'],['Caesar Salad','cs'],['Avocado Toast','at'],['Green Detox Juice','gd'],['Oat Pancakes','op']];sm.innerHTML='';items.forEach(([name,id])=>{sm.innerHTML+=`<div class="stock-row"><span style="font-weight:600;">${name}</span><div class="stock-ctrl"><button onclick="changeStock('${id}',-1)" class="qty-btn">−</button><span class="stock-num" id="stk-${id}">${stockData[id]||0}</span><button onclick="changeStock('${id}',1)" class="qty-btn">+</button><span style="font-size:12px;color:${(stockData[id]||0)<=3?'#ef4444':'#16a34a'}">${(stockData[id]||0)<=0?'❌ OUT':(stockData[id]||0)<=3?'⚠ LOW':'✅ OK'}</span><button onclick="notifyRestock('${name}')" style="background:#2563eb;color:#fff;border:none;padding:4px 10px;border-radius:8px;cursor:pointer;font-size:11px;margin-left:6px;">📣</button></div></div>`;});}
+function changeStock(id,delta){stockData[id]=Math.max(0,(stockData[id]||0)+delta);localStorage.setItem('hb_stock',JSON.stringify(stockData));const el=document.getElementById('stk-'+id);if(el)el.innerText=stockData[id];renderStockBadges();renderStockManager();showToast('📦 Stock updated!');}
+
+// ── ETA ──
+function setETA(){etaMinutes=Number(document.getElementById('etaInput').value)||0;document.getElementById('etaStatus').innerText='✅ ETA set to '+etaMinutes+' minutes!';localStorage.setItem('hb_eta',etaMinutes);showToast('⏱ ETA set: '+etaMinutes+' mins');}
+
+// ── EXPORT ──
+function filterByDate(){const d=document.getElementById('filterDate').value;if(!d)return;const dt=new Date(d).toLocaleDateString();const cl=document.getElementById('customerList');cl.innerHTML='';customers.filter(c=>c.date===dt).forEach(c=>{cl.innerHTML+=`<div style="background:#f3f4f6;padding:16px;border-radius:12px;margin-bottom:12px;"><b style="color:#16a34a;">${c.name}</b><br>₹${c.total} | ${c.items}<br><small style="color:gray;">${c.date}</small></div>`;});}
+function clearSales(){if(!confirm('Clear all sales data?'))return;sales=[];customers=[];dailyProducts={};['hb_sales','hb_customers','hb_dailyProd'].forEach(k=>localStorage.removeItem(k));updateOwner();showToast('🗑 Sales Cleared');}
+function exportCSV(){if(!customers.length){showToast('⚠ No data to export!');return;}const wb=XLSX.utils.book_new();const data=[['Name','Items','Total','Date'],...customers.map(c=>[c.name,c.items,c.total,c.date])];const ws=XLSX.utils.aoa_to_sheet(data);XLSX.utils.book_append_sheet(wb,ws,'Orders');XLSX.writeFile(wb,'HealthyBites_Sales.xlsx');showToast('📥 Excel exported!');}
+
+// ── KEYBOARD SHORTCUT ──
+document.addEventListener('keydown',e=>{if(e.ctrlKey&&e.key==='o'){e.preventDefault();openOwnerLogin();}});
+
+// ── MONTHLY RESET ──
+function monthlyReset(){const cm=new Date().getMonth(),sm=localStorage.getItem('hb_month');if(sm===null){localStorage.setItem('hb_month',cm);return;}if(Number(sm)!==cm){sales=[];customers=[];dailyProducts=[];['hb_sales','hb_customers','hb_dailyProd','hb_todayCal','hb_weeklyNutrition'].forEach(k=>localStorage.removeItem(k));todayCalConsumed=0;weeklyNutrition={cal:0,protein:0,carbs:0,fat:0,fiber:0,orders:0};localStorage.setItem('hb_month',cm);}}
+</script>
+
+</div><!-- end mainContent -->
+</body>
+</html>
+<!-- ====== MOBILE APP FEATURES PATCH ====== -->
+<style>
+/* ── PWA INSTALL BANNER ── */
+#pwaInstallBanner{display:none;position:fixed;bottom:70px;left:12px;right:12px;background:linear-gradient(135deg,#16a34a,#22c55e);color:#fff;border-radius:18px;padding:16px 18px;z-index:99990;box-shadow:0 8px 32px rgba(22,163,74,0.35);animation:slideUp 0.4s cubic-bezier(0.34,1.4,0.64,1);}
+@keyframes slideUp{from{transform:translateY(100px);opacity:0;}to{transform:translateY(0);opacity:1;}}
+#pwaInstallBanner .pwa-row{display:flex;align-items:center;gap:12px;}
+#pwaInstallBanner .pwa-icon{width:46px;height:46px;background:rgba(255,255,255,0.2);border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:24px;flex-shrink:0;}
+#pwaInstallBanner .pwa-text h4{font-size:15px;font-weight:700;margin-bottom:2px;}
+#pwaInstallBanner .pwa-text p{font-size:12px;opacity:0.85;}
+#pwaInstallBanner .pwa-btns{display:flex;gap:8px;margin-top:12px;}
+#pwaInstallBanner .pwa-install-btn{background:#fff;color:#16a34a;border:none;padding:9px 20px;border-radius:50px;font-size:13px;font-weight:800;cursor:pointer;flex:1;}
+#pwaInstallBanner .pwa-dismiss{background:rgba(255,255,255,0.2);color:#fff;border:none;padding:9px 16px;border-radius:50px;font-size:13px;cursor:pointer;}
+
+/* ── BOTTOM NAV ── */
+#bottomNav{display:none;position:fixed;bottom:0;left:0;right:0;height:62px;background:var(--card);border-top:1px solid rgba(0,0,0,0.08);z-index:9990;box-shadow:0 -4px 20px rgba(0,0,0,0.10);}
+#bottomNav .bn-inner{display:flex;height:100%;}
+#bottomNav .bn-tab{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;cursor:pointer;transition:all 0.2s;border:none;background:none;color:#9ca3af;padding:0;}
+#bottomNav .bn-tab .bn-icon{font-size:22px;transition:transform 0.2s;}
+#bottomNav .bn-tab .bn-label{font-size:10px;font-weight:600;}
+#bottomNav .bn-tab.active{color:#16a34a;}
+#bottomNav .bn-tab.active .bn-icon{transform:translateY(-2px);}
+#bottomNav .bn-tab .bn-badge{position:absolute;top:6px;background:#ef4444;color:#fff;width:16px;height:16px;border-radius:50%;font-size:9px;font-weight:700;display:flex;align-items:center;justify-content:center;}
+.bn-cart-wrap{position:relative;display:inline-block;}
+
+/* ── FLOATING CART BAR ── */
+#floatingCart{display:none;position:fixed;bottom:70px;left:12px;right:12px;background:linear-gradient(135deg,#16a34a,#22c55e);color:#fff;border-radius:16px;padding:14px 20px;z-index:9980;box-shadow:0 8px 24px rgba(22,163,74,0.35);cursor:pointer;transition:all 0.3s;}
+#floatingCart .fc-row{display:flex;justify-content:space-between;align-items:center;}
+#floatingCart .fc-left{display:flex;align-items:center;gap:10px;}
+#floatingCart .fc-count{background:rgba(255,255,255,0.25);width:28px;height:28px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:13px;}
+#floatingCart .fc-items{font-size:13px;font-weight:600;}
+#floatingCart .fc-total{font-size:16px;font-weight:800;}
+#floatingCart .fc-btn{background:#fff;color:#16a34a;border:none;padding:8px 18px;border-radius:50px;font-size:13px;font-weight:800;cursor:pointer;}
+
+/* ── PULL TO REFRESH ── */
+#pullRefreshIndicator{position:fixed;top:0;left:50%;transform:translateX(-50%);background:var(--card);border-radius:0 0 20px 20px;padding:10px 24px;z-index:9995;box-shadow:0 4px 16px rgba(0,0,0,0.12);display:none;align-items:center;gap:10px;font-size:13px;font-weight:600;color:#16a34a;}
+#pullRefreshIndicator .pr-spin{width:20px;height:20px;border:3px solid #dcfce7;border-top:3px solid #16a34a;border-radius:50%;animation:spin 0.8s linear infinite;}
+
+/* ── ONBOARDING SLIDES ── */
+#onboardingOverlay{display:none;position:fixed;inset:0;background:#fff;z-index:999999;flex-direction:column;}
+body.dark #onboardingOverlay{background:#0f172a;}
+.ob-slide{display:none;flex:1;flex-direction:column;align-items:center;justify-content:center;padding:40px 30px;text-align:center;}
+.ob-slide.active{display:flex;}
+.ob-emoji{font-size:90px;margin-bottom:28px;animation:bounce 1s ease-in-out infinite alternate;}
+@keyframes bounce{from{transform:translateY(0);}to{transform:translateY(-12px);}}
+.ob-title{font-size:28px;font-weight:900;margin-bottom:12px;color:var(--text);font-family:'Dancing Script',cursive;}
+.ob-desc{font-size:15px;color:#6b7280;line-height:1.7;max-width:300px;}
+.ob-dots{display:flex;gap:8px;justify-content:center;margin:24px 0;}
+.ob-dot{width:8px;height:8px;border-radius:50%;background:#d1d5db;transition:all 0.3s;}
+.ob-dot.active{width:24px;border-radius:10px;background:#16a34a;}
+.ob-next{background:linear-gradient(45deg,#16a34a,#22c55e);color:#fff;border:none;padding:16px 48px;border-radius:50px;font-size:16px;font-weight:800;cursor:pointer;box-shadow:0 8px 24px rgba(22,163,74,0.35);}
+.ob-skip{background:none;border:none;color:#9ca3af;font-size:14px;cursor:pointer;margin-top:12px;}
+
+/* ── SWIPE TO ADD CARD ── */
+.swipe-card-wrap{position:relative;overflow:hidden;}
+.swipe-hint{position:absolute;right:12px;top:50%;transform:translateY(-50%);background:rgba(22,163,74,0.15);color:#16a34a;border-radius:10px;padding:6px 12px;font-size:11px;font-weight:700;pointer-events:none;transition:opacity 0.3s;}
+
+/* ── HAPTIC (visual pulse) ── */
+@keyframes hapticPulse{0%{transform:scale(1);}30%{transform:scale(0.96);}60%{transform:scale(1.04);}100%{transform:scale(1);}}
+.haptic-pulse{animation:hapticPulse 0.25s ease-out;}
+
+/* ── SHARE DISH BUTTON ── */
+.share-dish-btn{background:none;border:1px solid #25d366;color:#25d366;padding:6px 14px;border-radius:9px;cursor:pointer;font-size:12px;font-weight:600;display:inline-flex;align-items:center;gap:5px;transition:0.2s;}
+.share-dish-btn:hover{background:#25d366;color:#fff;}
+
+/* ── MOBILE BODY PADDING ── */
+@media(max-width:768px){
+  body{padding-bottom:70px;}
+  #mainContent{padding-bottom:70px;}
+  .hero{min-height:70vh;}
+  .hero-text h1{font-size:36px;}
+  .section{padding:30px 14px;}
+  .order-box{padding:20px 14px;border-radius:16px;}
+  .card{width:calc(50% - 12px);min-width:150px;}
+  .card h3{font-size:18px;}
+  .card img{height:150px;}
+  .card-price{font-size:20px;}
+  nav{padding:12px 16px;}
+}
+
+/* ── MOBILE SEARCH BAR STICKY ── */
+@media(max-width:768px){
+  #mobileSearchBar{display:block;position:sticky;top:62px;z-index:490;background:var(--bg);padding:10px 14px;box-shadow:0 2px 8px rgba(0,0,0,0.06);}
+}
+#mobileSearchBar{display:none;}
+
+/* ── SWIPE GESTURE HINT ── */
+.swipe-gesture-hint{display:none;}
+@media(max-width:768px){.swipe-gesture-hint{display:block;text-align:center;font-size:11px;color:#9ca3af;margin-bottom:8px;}}
+</style>
+
+<!-- ── PULL REFRESH INDICATOR ── -->
+<div id="pullRefreshIndicator">
+  <div class="pr-spin"></div>
+  <span>Refreshing...</span>
+</div>
+
+<!-- ── PWA INSTALL BANNER ── -->
+<div id="pwaInstallBanner">
+  <div class="pwa-row">
+    <div class="pwa-icon">🌿</div>
+    <div class="pwa-text">
+      <h4>Install HealthyBites App</h4>
+      <p>Home screen-ல add பண்ணி fast access பெறுங்க!</p>
+    </div>
+  </div>
+  <div class="pwa-btns">
+    <button class="pwa-install-btn" onclick="triggerPWAInstall()">📲 Install Now</button>
+    <button class="pwa-dismiss" onclick="dismissPWA()">Later</button>
+  </div>
+</div>
+
+<!-- ── ONBOARDING OVERLAY ── -->
+<div id="onboardingOverlay">
+  <div class="ob-slide active" id="ob1">
+    <div class="ob-emoji">🌿</div>
+    <h2 class="ob-title">Welcome to HealthyBites!</h2>
+    <p class="ob-desc">உங்கள் வீட்டிற்கே ஆரோக்கியமான, சுவையான உணவு வருகிறது.</p>
+  </div>
+  <div class="ob-slide" id="ob2">
+    <div class="ob-emoji">🤖</div>
+    <h2 class="ob-title">AI Meal Planner</h2>
+    <p class="ob-desc">உங்கள் mood, diet goal-க்கு ஏற்றபடி AI மீல் suggest பண்ணும்.</p>
+  </div>
+  <div class="ob-slide" id="ob3">
+    <div class="ob-emoji">🚀</div>
+    <h2 class="ob-title">Fast Delivery</h2>
+    <p class="ob-desc">Live tracking, real-time ETA, ஒவ்வொரு step-லயும் notify பண்ணுவோம்!</p>
+  </div>
+  <div class="ob-dots">
+    <div class="ob-dot active" id="dot0"></div>
+    <div class="ob-dot" id="dot1"></div>
+    <div class="ob-dot" id="dot2"></div>
+  </div>
+  <button class="ob-next" id="obNextBtn" onclick="obNext()">Get Started →</button>
+  <button class="ob-skip" onclick="finishOnboarding()">Skip</button>
+</div>
+
+<!-- ── BOTTOM NAV ── -->
+<div id="bottomNav">
+  <div class="bn-inner">
+    <button class="bn-tab active" onclick="bnNav('home',this)" id="bntab-home">
+      <span class="bn-icon">🏠</span>
+      <span class="bn-label">Home</span>
+    </button>
+    <button class="bn-tab" onclick="bnNav('menu',this)" id="bntab-menu">
+      <span class="bn-icon">🍽️</span>
+      <span class="bn-label">Menu</span>
+    </button>
+    <button class="bn-tab" onclick="bnNav('order',this)" id="bntab-order">
+      <span class="bn-icon">
+        <span class="bn-cart-wrap">
+          🛒<span class="bn-badge" id="bnCartBadge" style="display:none;">0</span>
+        </span>
+      </span>
+      <span class="bn-label">Cart</span>
+    </button>
+    <button class="bn-tab" onclick="bnNav('wishlist',this)" id="bntab-wishlist">
+      <span class="bn-icon">❤️</span>
+      <span class="bn-label">Wishlist</span>
+    </button>
+    <button class="bn-tab" onclick="toggleProfile()" id="bntab-profile">
+      <span class="bn-icon">👤</span>
+      <span class="bn-label">Profile</span>
+    </button>
+  </div>
+</div>
+
+<!-- ── FLOATING CART BAR ── -->
+<div id="floatingCart" onclick="location.href='#order'">
+  <div class="fc-row">
+    <div class="fc-left">
+      <div class="fc-count" id="fcCount">0</div>
+      <div class="fc-items" id="fcItems">items in cart</div>
+    </div>
+    <div>
+      <span class="fc-total">₹<span id="fcTotal">0</span></span>
+    </div>
+    <button class="fc-btn">View Cart →</button>
+  </div>
+</div>
+
+<!-- ── MOBILE STICKY SEARCH ── -->
+<div id="mobileSearchBar" style="display:none;">
+  <input type="text" placeholder="🔍 Search food..." onkeyup="searchMenu()" id="mobileSearch"
+    style="width:100%;padding:11px 16px;border-radius:50px;border:1.5px solid #e5e7eb;outline:none;font-size:14px;background:var(--card);color:var(--text);">
+</div>
+
+<script>
+// ══════════════════════════════════════
+//  MOBILE APP FEATURES — PATCH SCRIPT
+// ══════════════════════════════════════
+
+const isMobile = () => window.innerWidth <= 768;
+
+// ── INIT MOBILE ──
+(function initMobile(){
+  if(!isMobile()) return;
+
+  // Show bottom nav
+  document.getElementById('bottomNav').style.display = 'block';
+
+  // Show mobile sticky search
+  document.getElementById('mobileSearchBar').style.display = 'block';
+  document.getElementById('mobileSearch').addEventListener('input', function(){
+    const q = this.value.toLowerCase();
+    document.querySelectorAll('#menuCards .card').forEach(c=>{
+      c.style.display = c.querySelector('h3').innerText.toLowerCase().includes(q) ? 'block' : 'none';
+    });
+  });
+
+  // PWA install
+  let deferredPrompt = null;
+  window.addEventListener('beforeinstallprompt', e => {
+    e.preventDefault(); deferredPrompt = e;
+    setTimeout(() => document.getElementById('pwaInstallBanner').style.display = 'block', 4000);
+  });
+  window._deferredPrompt = deferredPrompt;
+
+  // Pull to refresh
+  initPullToRefresh();
+
+  // Swipe gestures on cards
+  initSwipeCards();
+
+  // Onboarding (first time)
+  if(!localStorage.getItem('hb_onboarded')){
+    setTimeout(() => {
+      document.getElementById('onboardingOverlay').style.display = 'flex';
+    }, 1200);
+  }
+
+  // Override addToCartQty to show haptic + floating cart
+  patchCartFunctions();
+
+  // Patch updateCart to also update bottom nav badge + floating cart
+  const origUpdate = window.updateCart;
+  window.updateCart = function(){
+    origUpdate && origUpdate();
+    updateMobileCartUI();
+  };
+})();
+
+// ── PWA ──
+window.triggerPWAInstall = async function(){
+  const prompt = window._deferredPrompt;
+  if(prompt){ prompt.prompt(); const r = await prompt.userChoice; if(r.outcome==='accepted') showToast('✅ App installed!'); }
+  else { showToast('📲 Tap browser menu → "Add to Home Screen"'); }
+  document.getElementById('pwaInstallBanner').style.display = 'none';
+};
+window.dismissPWA = function(){
+  document.getElementById('pwaInstallBanner').style.display = 'none';
+  localStorage.setItem('hb_pwa_dismissed','1');
+};
+
+// ── ONBOARDING ──
+let obStep = 0;
+window.obNext = function(){
+  obStep++;
+  if(obStep >= 3){ finishOnboarding(); return; }
+  document.querySelectorAll('.ob-slide').forEach(s => s.classList.remove('active'));
+  document.getElementById('ob'+(obStep+1)).classList.add('active');
+  document.querySelectorAll('.ob-dot').forEach((d,i) => d.classList.toggle('active', i===obStep));
+  if(obStep === 2) document.getElementById('obNextBtn').innerText = '🚀 Let\'s Go!';
+};
+window.finishOnboarding = function(){
+  localStorage.setItem('hb_onboarded','1');
+  const ov = document.getElementById('onboardingOverlay');
+  ov.style.opacity = '0'; ov.style.transition = 'opacity 0.4s';
+  setTimeout(() => ov.style.display = 'none', 400);
+};
+
+// ── BOTTOM NAV ──
+window.bnNav = function(section, btn){
+  document.querySelectorAll('.bn-tab').forEach(t => t.classList.remove('active'));
+  btn.classList.add('active');
+  if(section === 'home') window.scrollTo({top:0, behavior:'smooth'});
+  else { const el = document.getElementById(section); if(el) el.scrollIntoView({behavior:'smooth'}); }
+};
+
+// ── UPDATE MOBILE CART UI ──
+function updateMobileCartUI(){
+  const count = window.cart ? window.cart.length : 0;
+  const total = window.cart ? window.cart.reduce((a,b)=>a+b.price,0) : 0;
+
+  // Bottom nav badge
+  const badge = document.getElementById('bnCartBadge');
+  if(badge){ badge.innerText = count; badge.style.display = count > 0 ? 'flex' : 'none'; }
+
+  // Active tab highlight for order
+  if(count > 0){
+    document.getElementById('bntab-order') && document.getElementById('bntab-order').classList.add('has-items');
+  }
+
+  // Floating cart
+  const fc = document.getElementById('floatingCart');
+  if(count > 0 && isMobile()){
+    fc.style.display = 'block';
+    document.getElementById('fcCount').innerText = count;
+    document.getElementById('fcItems').innerText = count === 1 ? 'item' : 'items';
+    document.getElementById('fcTotal').innerText = total;
+    // Animate in
+    fc.style.animation = 'slideUp 0.3s ease';
+  } else {
+    fc.style.display = 'none';
+  }
+}
+
+// ── HAPTIC FEEDBACK ──
+function hapticFeedback(){
+  if(navigator.vibrate) navigator.vibrate([30, 10, 30]);
+}
+
+// ── PATCH CART FUNCTIONS FOR HAPTIC ──
+function patchCartFunctions(){
+  const origAdd = window.addToCartQty;
+  window.addToCartQty = function(name, price, id){
+    hapticFeedback();
+    // Pulse effect on cart icon
+    const cartWrap = document.querySelector('.cart-wrap');
+    if(cartWrap){ cartWrap.classList.add('haptic-pulse'); setTimeout(()=>cartWrap.classList.remove('haptic-pulse'),300); }
+    origAdd && origAdd(name, price, id);
+  };
+}
+
+// ── PULL TO REFRESH ──
+function initPullToRefresh(){
+  let startY = 0, pulling = false;
+  const indicator = document.getElementById('pullRefreshIndicator');
+
+  document.addEventListener('touchstart', e => {
+    if(window.scrollY === 0) { startY = e.touches[0].clientY; pulling = true; }
+  }, {passive:true});
+
+  document.addEventListener('touchmove', e => {
+    if(!pulling) return;
+    const dist = e.touches[0].clientY - startY;
+    if(dist > 60){
+      indicator.style.display = 'flex';
+    }
+  }, {passive:true});
+
+  document.addEventListener('touchend', () => {
+    if(!pulling) return;
+    pulling = false;
+    if(indicator.style.display === 'flex'){
+      setTimeout(()=>{
+        indicator.style.display = 'none';
+        showToast('✅ Menu refreshed!');
+        renderStockBadges && renderStockBadges();
+      }, 1000);
+    }
+  });
+}
+
+// ── SWIPE TO ADD (Cards) ──
+function initSwipeCards(){
+  document.querySelectorAll('#menuCards .card').forEach(card => {
+    let startX = 0, swiping = false;
+    const name = card.dataset.name;
+    const id = card.dataset.id;
+    // Add swipe hint
+    const hint = document.createElement('div');
+    hint.className = 'swipe-gesture-hint'; hint.innerText = '← swipe left to add →';
+    card.insertBefore(hint, card.firstChild);
+
+    card.addEventListener('touchstart', e => { startX = e.touches[0].clientX; swiping = true; }, {passive:true});
+    card.addEventListener('touchmove', e => {
+      if(!swiping) return;
+      const dx = startX - e.touches[0].clientX;
+      if(dx > 50) card.style.transform = 'translateX(-'+ Math.min(dx-50,40) +'px)';
+    }, {passive:true});
+    card.addEventListener('touchend', e => {
+      if(!swiping) return; swiping = false;
+      const dx = startX - e.changedTouches[0].clientX;
+      card.style.transition = 'transform 0.3s'; card.style.transform = '';
+      setTimeout(() => card.style.transition = '', 300);
+      if(dx > 80 && name && id){
+        const priceEl = card.querySelector('.card-price');
+        const priceText = priceEl ? priceEl.innerText.replace(/[₹,\s]/g,'').match(/\d+/) : null;
+        const price = priceText ? parseInt(priceText[0]) : 199;
+        hapticFeedback();
+        window.addToCartQty && window.addToCartQty(name, price, id);
+        // Flash green
+        card.style.background = '#dcfce7';
+        setTimeout(()=>{ card.style.background=''; }, 600);
+      }
+    });
+  });
+}
+
+// ── SHARE DISH ──
+window.shareDish = function(name, price){
+  const msg = encodeURIComponent('🌿 HealthyBites-ல '+name+' try பண்ணுங்க! ₹'+price+' மட்டும். Super healthy & tasty! 😋');
+  window.open('https://wa.me/?text='+msg,'_blank');
+  showToast('📱 Shared on WhatsApp!');
+};
+
+// Inject share buttons into each menu card
+document.querySelectorAll('#menuCards .card').forEach(card => {
+  const name = card.dataset.name; if(!name) return;
+  const priceEl = card.querySelector('.card-price');
+  const priceText = priceEl ? priceEl.innerText.replace(/[₹,\s]/g,'').match(/\d+/) : null;
+  const price = priceText ? parseInt(priceText[0]) : 199;
+  const btnRow = card.querySelector('[style*="margin-top:12px"]');
+  if(btnRow){
+    const shareBtn = document.createElement('button');
+    shareBtn.className = 'share-dish-btn';
+    shareBtn.innerHTML = '📱 Share';
+    shareBtn.onclick = () => shareDish(name, price);
+    btnRow.appendChild(shareBtn);
+  }
+});
+
+// ── AUTO DARK MODE (system) ──
+(function autoTheme(){
+  const stored = localStorage.getItem('hb_mode');
+  if(!stored){
+    const dark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+    if(dark){ document.body.classList.add('dark'); const icon=document.getElementById('modeIcon'); if(icon)icon.className='fa-solid fa-sun'; }
+  }
+  window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', e => {
+    if(!localStorage.getItem('hb_mode')){
+      if(e.matches){ document.body.classList.add('dark'); } else { document.body.classList.remove('dark'); }
+    }
+  });
+})();
+
+// ── RESPONSIVE RESIZE ──
+window.addEventListener('resize', () => {
+  const bnav = document.getElementById('bottomNav');
+  const fc = document.getElementById('floatingCart');
+  if(isMobile()){ bnav.style.display='block'; }
+  else { bnav.style.display='none'; if(fc)fc.style.display='none'; }
+});
+
+// ── PWA MANIFEST (dynamic) ──
+(function injectManifest(){
+  const manifest = {
+    name:'HealthyBites', short_name:'HB Bites',
+    start_url:'./', display:'standalone',
+    background_color:'#f0fdf4', theme_color:'#16a34a',
+    icons:[{src:'https://images.unsplash.com/photo-1512621776951-a57141f2eefd?w=192&h=192&fit=crop',sizes:'192x192',type:'image/png'}]
+  };
+  const blob = new Blob([JSON.stringify(manifest)],{type:'application/json'});
+  const url = URL.createObjectURL(blob);
+  const link = document.createElement('link');
+  link.rel='manifest'; link.href=url;
+  document.head.appendChild(link);
+
+  // Theme color meta
+  const meta = document.createElement('meta');
+  meta.name='theme-color'; meta.content='#16a34a';
+  document.head.appendChild(meta);
+
+  // Apple touch icon
+  const apple = document.createElement('link');
+  apple.rel='apple-touch-icon';
+  apple.href='https://images.unsplash.com/photo-1512621776951-a57141f2eefd?w=192&h=192&fit=crop';
+  document.head.appendChild(apple);
+
+  // Apple mobile web app capable
+  const appleMeta = document.createElement('meta');
+  appleMeta.name='apple-mobile-web-app-capable'; appleMeta.content='yes';
+  document.head.appendChild(appleMeta);
+})();
+
+</script>
